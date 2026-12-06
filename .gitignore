@@ -1,12 +1,15 @@
-# Môi trường và file Python sinh tự động
+# Virtual environment
 .venv/
-venv/
+
+# Python cache
 __pycache__/
-*.py[cod]
+.pytest_cache/
 
+# Raw datasets
+data/raw/*
+!data/raw/CACH_LAY_DU_LIEU.md
+data/external/*
 
-
-# File hệ điều hành / IDE
-.DS_Store
-.vscode/
-.idea/
+# Downloaded datasets stored directly in data/
+data/*.csv
+data/.complete/
