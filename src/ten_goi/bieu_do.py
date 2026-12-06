@@ -1,117 +1,97 @@
 
 from pathlib import Path
+
 import matplotlib.pyplot as plt
+import pandas as pd
+
+
+class LoiBieuDo(Exception):
+    """Exception for chart generation errors."""
 
 
 class BieuDo:
-    """Tao va luu cac bieu do phuc vu phan tich du lieu."""
+    """Create and save charts from a DataFrame."""
 
     def __init__(self, thu_muc_luu="reports/figures"):
         self.thu_muc_luu = Path(thu_muc_luu)
         self.thu_muc_luu.mkdir(parents=True, exist_ok=True)
 
-    def ve_bieu_do_cot(self, du_lieu, tieu_de, truc_x, truc_y, ten_file):
-        """Ve bieu do cot."""
-        fig, ax = plt.subplots()
+    @property
+    def duong_dan_luu(self):
+        return self.thu_muc_luu
 
-        ax.bar(du_lieu[truc_x], du_lieu[truc_y])
+    def ve_histogram(self, df, cot):
+        """Create a histogram for a numerical column."""
+        if cot not in df.columns:
+            raise LoiBieuDo(f"Column '{cot}' does not exist.")
 
-        ax.set_title(tieu_de)
-        ax.set_xlabel(truc_x)
-        ax.set_ylabel(truc_y)
+        plt.figure(figsize=(8, 5))
+        df[cot].dropna().hist(bins=20)
 
-        plt.xticks(rotation=45)
-        fig.tight_layout()
+        plt.title(f"Distribution of {cot}")
+        plt.xlabel(cot)
+        plt.ylabel("Frequency")
 
-        self.luu_bieu_do(fig, ten_file)
+        return self._luu_bieu_do(cot)
 
-    def ve_bieu_do_duong(self, du_lieu, tieu_de, truc_x, truc_y, ten_file):
-        """Ve bieu do duong."""
-        fig, ax = plt.subplots()
+    def ve_bieu_do_cot(self, df, cot):
+        """Create a bar chart for a categorical column."""
+        if cot not in df.columns:
+            raise LoiBieuDo(f"Column '{cot}' does not exist.")
 
-        ax.plot(du_lieu[truc_x], du_lieu[truc_y], marker='o')
+        du_lieu = df[cot].value_counts().head(20)
 
-        ax.set_title(tieu_de)
-        ax.set_xlabel(truc_x)
-        ax.set_ylabel(truc_y)
+        plt.figure(figsize=(8, 5))
+        du_lieu.plot(kind="bar")
 
-        plt.xticks(rotation=45)
-        fig.tight_layout()
+        plt.title(f"Distribution of {cot}")
+        plt.xlabel(cot)
+        plt.ylabel("Frequency")
+        plt.xticks(rotation=45, ha="right")
 
-        self.luu_bieu_do(fig, ten_file)
+        return self._luu_bieu_do(cot)
 
-    def ve_bieu_do_tron(self, du_lieu, tieu_de, ten_file):
-        """Ve bieu do tron."""
-        fig, ax = plt.subplots()
+    def _luu_bieu_do(self, ten_file):
+        """Save and close the current chart."""
+        duong_dan = self.thu_muc_luu / f"{ten_file}.png"
 
-        ax.pie(
-            du_lieu.values,
-            labels=du_lieu.index,
-            autopct='%1.1f%%'
-        )
-
-        ax.set_title(tieu_de)
-
-        self.luu_bieu_do(fig, ten_file)
-
-    def ve_histogram(self, du_lieu, tieu_de, truc_x, ten_file):
-        """Ve bieu do phan phoi."""
-        fig, ax = plt.subplots()
-
-        ax.hist(du_lieu, bins=20, edgecolor='black')
-
-        ax.set_title(tieu_de)
-        ax.set_xlabel(truc_x)
-        ax.set_ylabel("Tan suat")
-
-        self.luu_bieu_do(fig, ten_file)
-
-    def ve_boxplot(self, du_lieu, tieu_de, truc_x, truc_y, ten_file):
-        """Ve bieu do hop."""
-        fig, ax = plt.subplots()
-
-        nhom = du_lieu.groupby(truc_x)[truc_y].apply(list)
-
-        ax.boxplot(
-            nhom.values,
-            tick_labels=nhom.index
-        )
-
-        ax.set_title(tieu_de)
-        ax.set_xlabel(truc_x)
-        ax.set_ylabel(truc_y)
-
-        plt.xticks(rotation=45)
-        fig.tight_layout()
-
-        self.luu_bieu_do(fig, ten_file)
-
-    def ve_heatmap(self, du_lieu, tieu_de, ten_file):
-        """Ve heatmap."""
-        fig, ax = plt.subplots()
-
-        anh = ax.imshow(du_lieu, cmap='YlOrRd', aspect='auto')
-
-        ax.set_title(tieu_de)
-        fig.colorbar(anh, ax=ax)
-
-        if hasattr(du_lieu, 'columns'):
-            ax.set_xticks(range(len(du_lieu.columns)))
-            ax.set_xticklabels(du_lieu.columns, rotation=45)
-
-            ax.set_yticks(range(len(du_lieu.index)))
-            ax.set_yticklabels(du_lieu.index)
-
-        fig.tight_layout()
-
-        self.luu_bieu_do(fig, ten_file)
-
-    def luu_bieu_do(self, fig, ten_file):
-        """Luu bieu do vao thu muc quy dinh."""
-        duong_dan = self.thu_muc_luu / ten_file
-        duong_dan.parent.mkdir(parents=True, exist_ok=True)
-
-        fig.savefig(duong_dan, bbox_inches='tight')
-        plt.close(fig)
+        plt.tight_layout()
+        plt.savefig(duong_dan, dpi=300)
+        plt.close()
 
         return duong_dan
+
+    def ve(self, df):
+        """Automatically create charts based on column data types."""
+        if not isinstance(df, pd.DataFrame):
+            raise LoiBieuDo("Input must be a DataFrame.")
+
+        cac_file = []
+
+        try:
+            for cot in df.columns:
+                if pd.api.types.is_numeric_dtype(df[cot]):
+                    cac_file.append(self.ve_histogram(df, cot))
+
+                elif df[cot].nunique() <= 20:
+                    cac_file.append(self.ve_bieu_do_cot(df, cot))
+
+            return cac_file
+
+        except Exception as e:
+            plt.close("all")
+            if isinstance(e, LoiBieuDo):
+                raise
+            raise LoiBieuDo(f"Cannot create chart: {e}") from e
+
+    def __repr__(self):
+        return f"BieuDo(thu_muc_luu='{self.thu_muc_luu}')"
+
+
+def ve_bieu_do(
+    df: pd.DataFrame,
+    thu_muc_ra: str | Path
+) -> list[Path]:
+    """Public function required by the assignment."""
+    bieu_do = BieuDo(thu_muc_ra)
+    return bieu_do.ve(df)

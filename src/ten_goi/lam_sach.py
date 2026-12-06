@@ -1,220 +1,235 @@
 
+import re
 import pandas as pd
 
 
-# =============================== GiaTriThieu =====================================
-class GiaTriThieu:
+class LoiLamSach(Exception):
+    """Ngoai le trong qua trinh lam sach du lieu."""
+
+
+class XuLyGiaTriThieu:
     """Chuan hoa cac cach bieu dien gia tri thieu."""
 
-    def xu_ly(self, df):
+    GIA_TRI_THIEU = ["", "NA", "N/A", "NULL", "None"]
+
+    def xu_ly(self, df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
         df = df.copy()
+        so_luong = 0
 
-        cac_gia_tri_thieu = [
-            '', 'NA', 'N/A', 'NaN',
-            'NULL', 'None'
-        ]
-        df = df.replace(cac_gia_tri_thieu, pd.NA)
+        for cot in df.select_dtypes(include="object").columns:
+            gia_tri = df[cot].astype("string").str.strip()
 
-        for cot in df.select_dtypes(include=['number']).columns:
-            df[cot] = df[cot].replace(
-                [float('inf'), float('-inf')],
-                pd.NA
-            )
+            mask = gia_tri.isin(self.GIA_TRI_THIEU)
+            so_luong += int(mask.sum())
 
-        return df
+            df.loc[mask, cot] = pd.NA
+
+        return df, so_luong
 
 
-# CACH SU DUNG TRONG FILE KHAC:
-# from src.ten_goi.lam_sach import GiaTriThieu
-#
-# xu_ly = GiaTriThieu()
-# df = xu_ly.xu_ly(df)
-#
-# Chuc nang:
-# - Chuan hoa cac gia tri vo cuc trong cot so thanh NA.
-# - Tra ve DataFrame moi, khong thay doi DataFrame ban dau.
-
-
-# =============================== ChuanHoaDanhMuc =====================================
-class ChuanHoaDanhMuc:
-    """Chuan hoa cac gia tri danh muc va xu ly gia tri khong hop le."""
-
-    def xu_ly(self, df, gia_tri_loi=None):
-        df = df.copy()
-
-        if gia_tri_loi is not None:
-            for cot, gia_tri in gia_tri_loi.items():
-                if cot in df.columns:
-                    df[cot] = df[cot].replace(gia_tri, pd.NA)
-
-        # Chuan hoa khoang trang va NBSP
-        for cot in df.select_dtypes(include=['object', 'string']).columns:
-            df[cot] = df[cot].apply(
-                lambda x: x.replace('\xa0', ' ').strip()
-                if isinstance(x, str) else x
-            )
-
-        return df
-
-
-# CACH SU DUNG TRONG FILE KHAC:
-# from src.ten_goi.lam_sach import ChuanHoaDanhMuc
-#
-# Khai bao cac gia tri khong hop le:
-# gia_tri_loi = {
-#     'Road_Type': ['Unknown', 'Data missing or out of range'],
-#     'Sex_of_Driver': ['Not known', 'Data missing or out of range']
-# }
-#
-# xu_ly = ChuanHoaDanhMuc()
-# df = xu_ly.xu_ly(df, gia_tri_loi)
-#
-# Chuc nang:
-# - Chuyen cac gia tri danh muc khong hop le thanh NA.
-# - Loai bo khoang trang thua o dau va cuoi chuoi.
-# - Chuan hoa ky tu NBSP.
-
-
-# =============================== XuLyBanGhiTrung =====================================
 class XuLyBanGhiTrung:
-    """Phat hien va xu ly cac ban ghi trung lap."""
+    """Loai bo cac ban ghi trung lap."""
 
-    def xu_ly(self, df):
+    def xu_ly(self, df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+        so_luong = int(df.duplicated().sum())
+
+        df = df.drop_duplicates().copy()
+
+        return df, so_luong
+
+
+class XuLyKieuDuLieu:
+    """Chuyen doi cac cot co kieu du lieu sai."""
+
+    COT_SO = (
+        "age_of_vehicle",
+        "speed_limit",
+        "longitude",
+        "latitude",
+        "engine_capacity",
+        "number_of_vehicles",
+        "number_of_casualties",
+        "year",
+    )
+
+    @staticmethod
+    def la_cot_so(cot: str) -> bool:
+        ten_cot = cot.lower()
+        return any(
+            tu in ten_cot for tu in XuLyKieuDuLieu.COT_SO
+        )
+
+    @staticmethod
+    def la_cot_ngay(cot: str) -> bool:
+        ten_cot = cot.lower()
+        return "date" in ten_cot or "time" in ten_cot
+
+    def xu_ly(self, df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
         df = df.copy()
-        df = df.drop_duplicates()
+        so_luong = 0
+
+        for cot in df.columns:
+
+            if df[cot].dtype != "object":
+                continue
+
+            if self.la_cot_so(cot):
+                gia_tri = pd.to_numeric(
+                    df[cot], errors="coerce"
+                )
+
+            elif self.la_cot_ngay(cot):
+                gia_tri = pd.to_datetime(
+                    df[cot], errors="coerce"
+                )
+
+            else:
+                continue
+
+            hop_le = df[cot].notna() & gia_tri.notna()
+            so_luong += int(hop_le.sum())
+
+            df[cot] = gia_tri
+
+        return df, so_luong
+
+
+class ChuanHoaDanhMuc:
+    """Chuan hoa khoang trang trong cac cot phan loai."""
+
+    @staticmethod
+    def chuan_hoa(gia_tri):
+        if isinstance(gia_tri, str):
+            gia_tri = gia_tri.replace("\xa0", " ")
+            gia_tri = re.sub(r"\s+", " ", gia_tri)
+            return gia_tri.strip()
+
+        return gia_tri
+
+    def xu_ly(self, df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+        df = df.copy()
+        so_luong = 0
+
+        for cot in df.select_dtypes(include="object").columns:
+            truoc = df[cot]
+            sau = truoc.map(self.chuan_hoa)
+
+            so_luong += int((truoc != sau).sum())
+
+            df[cot] = sau
+
+        return df, so_luong
+
+
+class BoLamSach:
+    """Dieu phoi cac cong doan lam sach du lieu."""
+
+    def __init__(
+        self,
+        xu_ly_thieu: XuLyGiaTriThieu,
+        xu_ly_trung: XuLyBanGhiTrung,
+        xu_ly_kieu: XuLyKieuDuLieu,
+        chuan_hoa: ChuanHoaDanhMuc
+    ):
+        self.xu_ly_thieu = xu_ly_thieu
+        self.xu_ly_trung = xu_ly_trung
+        self.xu_ly_kieu = xu_ly_kieu
+        self.chuan_hoa = chuan_hoa
+
+    def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
+        if not isinstance(df, pd.DataFrame):
+            raise LoiLamSach("Du lieu dau vao phai la DataFrame.")
+
+        df = df.copy()
+
+        df, _ = self.xu_ly_thieu.xu_ly(df)
+        df, _ = self.xu_ly_trung.xu_ly(df)
+        df, _ = self.xu_ly_kieu.xu_ly(df)
+        df, _ = self.chuan_hoa.xu_ly(df)
+
         return df
 
 
-# CACH SU DUNG TRONG FILE KHAC:
-# from src.ten_goi.lam_sach import XuLyBanGhiTrung
-#
-# xu_ly = XuLyBanGhiTrung()
-# df = xu_ly.xu_ly(df)
-#
-# Chuc nang:
-# - Xoa cac dong trung lap.
-# - Giu lai ban ghi xuat hien dau tien.
+class ThongKeLamSach:
+    """Thong ke cac thay doi trong qua trinh lam sach."""
 
+    def tinh(
+        self,
+        truoc: pd.DataFrame,
+        sau: pd.DataFrame
+    ) -> dict[str, int]:
 
-# =============================== ChuanHoaKieuDuLieu =====================================
-class ChuanHoaKieuDuLieu:
-    """Chuan hoa kieu du lieu cua cac cot."""
+        if not isinstance(truoc, pd.DataFrame) or not isinstance(sau, pd.DataFrame):
+            raise LoiLamSach("Hai doi tuong phai la DataFrame.")
 
-    def xu_ly(self, df, kieu_du_lieu=None):
-        df = df.copy()
+        thieu = XuLyGiaTriThieu()
+        kieu = XuLyKieuDuLieu()
+        danh_muc = ChuanHoaDanhMuc()
 
-        if kieu_du_lieu is not None:
-            for cot, kieu in kieu_du_lieu.items():
-                df[cot] = df[cot].astype(kieu)
+        so_thieu = 0
+        so_kieu = 0
+        so_danh_muc = 0
 
-        return df
+        # Dem cac gia tri thieu dang duoc bieu dien bang chuoi
+        for cot in truoc.select_dtypes(include="object").columns:
+            gia_tri = truoc[cot].astype("string").str.strip()
+            so_thieu += int(gia_tri.isin(thieu.GIA_TRI_THIEU).sum())
 
+        # Dem cac gia tri duoc chuyen doi kieu
+        for cot in truoc.columns:
+            if cot not in sau.columns:
+                continue
 
-# CACH SU DUNG TRONG FILE KHAC:
-# from src.ten_goi.lam_sach import ChuanHoaKieuDuLieu
-#
-# Khai bao kieu du lieu can chuyen:
-# kieu_du_lieu = {
-#     'Accident_Index': 'string',
-#     'Number_of_Vehicles': 'int64',
-#     'Longitude': 'float64'
-# }
-#
-# xu_ly = ChuanHoaKieuDuLieu()
-# df = xu_ly.xu_ly(df, kieu_du_lieu)
-#
-# Chuc nang:
-# - Chuyen kieu du lieu cua cac cot theo yeu cau.
-# - Chi xu ly cac cot duoc khai bao trong dictionary.
+            if kieu.la_cot_so(cot) or kieu.la_cot_ngay(cot):
+                if truoc[cot].dtype == "object":
+                    so_kieu += int(
+                        truoc[cot].notna().sum()
+                    )
 
+        # Dem cac gia tri danh muc duoc chuan hoa
+        for cot in truoc.select_dtypes(include="object").columns:
+            if cot not in sau.columns:
+                continue
 
-# =============================== KetQuaThongKeLamSach =====================================
-class KetQuaThongKeLamSach:
-    """Luu cac chi so sau khi lam sach du lieu."""
+            if kieu.la_cot_so(cot) or kieu.la_cot_ngay(cot):
+                continue
 
-    def thong_ke(self, df):
+            gia_tri = truoc[cot]
+            gia_tri_sach = gia_tri.map(
+                danh_muc.chuan_hoa
+            )
+
+            so_danh_muc += int(
+                (gia_tri != gia_tri_sach).sum()
+            )
+
         return {
-            'so_dong': len(df),
-            'so_cot': len(df.columns),
-            'so_gia_tri_thieu': int(df.isnull().sum().sum()),
-            'so_dong_trung': int(df.duplicated().sum()),
-            'kieu_du_lieu': df.dtypes.astype(str).to_dict()
+            "gia_tri_thieu": so_thieu,
+            "ban_ghi_trung": int(truoc.duplicated().sum()),
+            "kieu_sai": so_kieu,
+            "danh_muc_chuan_hoa": so_danh_muc
         }
 
 
-# CACH SU DUNG TRONG FILE KHAC:
-# from src.ten_goi.lam_sach import KetQuaThongKeLamSach
-#
-# thong_ke = KetQuaThongKeLamSach()
-# ket_qua = thong_ke.thong_ke(df)
-# print(ket_qua)
-#
-# Chuc nang:
-# - Thong ke so dong va so cot.
-# - Dem tong so gia tri thieu.
-# - Dem so dong trung lap.
-# - Hien thi kieu du lieu cua tung cot.
+# Giao dien cong khai bat buoc
+
+def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+    """Lam sach DataFrame va tra ve du lieu moi."""
+
+    bo_lam_sach = BoLamSach(
+        XuLyGiaTriThieu(),
+        XuLyBanGhiTrung(),
+        XuLyKieuDuLieu(),
+        ChuanHoaDanhMuc()
+    )
+
+    return bo_lam_sach.xu_ly(df)
 
 
-# =============================== BoLamSachDuLieu =====================================
-class BoLamSachDuLieu:
-    """Dieu phoi toan bo pipeline lam sach du lieu."""
+def thong_ke_lam_sach(
+    truoc: pd.DataFrame,
+    sau: pd.DataFrame
+) -> dict[str, int]:
+    """Thong ke cac khuyet tat duoc xu ly."""
 
-    def __init__(self):
-        self.gia_tri_thieu = GiaTriThieu()
-        self.chuan_hoa_danh_muc = ChuanHoaDanhMuc()
-        self.ban_ghi_trung = XuLyBanGhiTrung()
-        self.chuan_hoa_kieu = ChuanHoaKieuDuLieu()
-        self.thong_ke = KetQuaThongKeLamSach()
-
-    def lam_sach(self, df, kieu_du_lieu=None, cac_cot=None):
-        # Thong ke truoc khi lam sach
-        truoc = self.thong_ke.thong_ke(df)
-
-        # Pipeline lam sach
-        df = self.chuan_hoa_danh_muc.xu_ly(df, cac_cot)
-        df = self.gia_tri_thieu.xu_ly(df)
-        df = self.ban_ghi_trung.xu_ly(df)
-        df = self.chuan_hoa_kieu.xu_ly(df, kieu_du_lieu)
-
-        # Thong ke sau khi lam sach
-        sau = self.thong_ke.thong_ke(df)
-
-        return df, truoc, sau
-
-
-# CACH SU DUNG TRONG FILE KHAC:
-#
-# 1. Import class:
-# from src.ten_goi.lam_sach import BoLamSachDuLieu
-#
-# 2. Khai bao cac gia tri danh muc khong hop le:
-# gia_tri_loi = {
-#     'Road_Type': ['Unknown', 'Data missing or out of range'],
-#     'Sex_of_Driver': ['Not known', 'Data missing or out of range']
-# }
-#
-# 3. Khai bao kieu du lieu:
-# kieu_du_lieu = {
-#     'Number_of_Vehicles': 'int64',
-#     'Longitude': 'float64'
-# }
-#
-# 4. Khoi tao va chay pipeline:
-# bo_lam_sach = BoLamSachDuLieu()
-#
-# df_sach, truoc, sau = bo_lam_sach.lam_sach(
-#     df,
-#     kieu_du_lieu=kieu_du_lieu,
-#     cac_cot=gia_tri_loi
-# )
-#
-# 5. Xem ket qua:
-# print(df_sach.head())
-# print('Truoc khi lam sach:', truoc)
-# print('Sau khi lam sach:', sau)
-#
-# Chuc nang:
-# - Dieu phoi cac class lam sach theo pipeline.
-# - Thong ke du lieu truoc va sau khi lam sach.
-# - Tra ve DataFrame da lam sach va hai bang thong ke.
+    return ThongKeLamSach().tinh(truoc, sau)
