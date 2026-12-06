@@ -6,7 +6,6 @@ __pycache__/
 .pytest_cache/
 
 # Raw datasets
-data/raw/*
 !data/raw/CACH_LAY_DU_LIEU.md
 data/external/*
 
