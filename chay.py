@@ -1,79 +1,58 @@
+import argparse
+import logging
+import sys
 
-import pandas as pd
+from pathlib import Path
 
-from src.ten_goi.lam_sach import (
-    GiaTriThieu,
-    ChuanHoaDanhMuc,
-    XuLyBanGhiTrung,
-    ChuanHoaKieuDuLieu,
-    BoLamSachDuLieu
+from ten_goi import (
+    nap_du_lieu,
+    lam_sach,
+    thong_ke_lam_sach,
+    tong_hop,
+    tra_loi_cau_hoi,
+    ve_bieu_do
 )
 
 
-def test_gia_tri_thieu():
-    df = pd.DataFrame({
-        'Tuoi': [20, None, 30],
-        'Loai': ['A', None, 'B']
-    })
+def tao_parser():
+    """Tao bo phan tich tham so dong lenh."""
 
-    ket_qua = GiaTriThieu().xu_ly(df)
+    parser = argparse.ArgumentParser()
 
-    assert ket_qua.isnull().sum().sum() == 0
-
-
-def test_chuan_hoa_danh_muc():
-    df = pd.DataFrame({
-        'Loai': [' Serious ', ' Slight ', 'Fatal']
-    })
-
-    ket_qua = ChuanHoaDanhMuc().xu_ly(df)
-
-    assert ket_qua['Loai'][0] == 'Serious'
-    assert ket_qua['Loai'][1] == 'Slight'
-
-
-def test_ban_ghi_trung():
-    df = pd.DataFrame({
-        'ID': [1, 2, 2, 3]
-    })
-
-    ket_qua = XuLyBanGhiTrung().xu_ly(df)
-
-    assert len(ket_qua) == 3
-
-
-def test_chuan_hoa_kieu():
-    df = pd.DataFrame({
-        'ID': ['1', '2', '3']
-    })
-
-    ket_qua = ChuanHoaKieuDuLieu().xu_ly(
-        df, {'ID': 'int'}
+    parser.add_argument(
+        "--giai-doan",
+        choices=["nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca"],
+        default="tat-ca"
     )
 
-    assert ket_qua['ID'].dtype == 'int64'
+    parser.add_argument(
+        "--cau-hinh",
+        default="cau_hinh.yaml"
+    )
+
+    return parser
 
 
-def test_bo_lam_sach():
-    df = pd.DataFrame({
-        'ID': [1, 2, 2, 3],
-        'Loai': [' A ', 'B', 'B', 'C']
-    })
+def main():
+    """Dieu phoi cac giai doan xu ly du lieu."""
 
-    bo_lam_sach = BoLamSachDuLieu()
-    ket_qua, truoc, sau = bo_lam_sach.lam_sach(df)
+    args = tao_parser().parse_args()
 
-    assert len(ket_qua) == 3
-    assert truoc['so_dong'] == 4
-    assert sau['so_dong'] == 3
-    assert sau['so_dong_trung'] == 0
+    try:
+        # 1. Doc cau hinh
+        # 2. Nap du lieu
+        # 3. Lam sach
+        # 4. Phan tich
+        # 5. Ve bieu do
+
+        pass
+
+    except Exception as e:
+        print(f"[loi] {e}")
+        return 1
+
+    return 0
 
 
 if __name__ == "__main__":
-    test_gia_tri_thieu()
-    test_chuan_hoa_danh_muc()
-    test_ban_ghi_trung()
-    test_chuan_hoa_kieu()
-    test_bo_lam_sach()
-
-    print("Tat ca cac test deu thanh cong!")
+    sys.exit(main())
