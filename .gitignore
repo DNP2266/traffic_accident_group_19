@@ -1,14 +1,23 @@
-# Virtual environment
+
+# Raw and generated data
+data/
+
+# Python virtual environment
 .venv/
 
 # Python cache
 __pycache__/
-.pytest_cache/
+*.py[cod]
 
-# Raw datasets
-!data/raw/CACH_LAY_DU_LIEU.md
-data/external/*
+# Generated results
+ket_qua/
 
-# Downloaded datasets stored directly in data/
-data/*.csv
-data/.complete/
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
