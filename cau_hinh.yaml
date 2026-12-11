@@ -1,1 +1,169 @@
 # Khai báo đường dẫn dữ liệu và tham số tại đây.
+
+du_an:
+  nhom: "19"
+  thanh_vien:
+    - "24280114"
+    - "TV2_MSSV"
+    - "TV3_MSSV"
+    - "TV4_MSSV"
+  de_tai: "Mức độ nghiêm trọng của các vụ tai nạn giao thông tại Vương quốc Anh thay đổi như thế nào theo loại đường, đặc điểm phương tiện, yếu tố thời gian và điều kiện môi trường trong giai đoạn 2005–2017?"
+  cau_hoi: "Tỷ lệ vụ có người chết hoặc bị thương nặng khác nhau thế nào giữa các nhóm tuổi xe và giữa các loại đường, và tổ hợp nào có tỷ lệ cao nhất ở Anh trong giai đoạn 2005-2017?"
+  pham_vi_nam_hop_nhat: "2005-2016"
+  seed: 20262
+
+duong_dan:
+  du_lieu_tai_nan: "data/raw/Accident_Information.csv"
+  du_lieu_phuong_tien: "data/raw/Vehicle_Information.csv"
+  thu_muc_external: "data/external"
+  thu_muc_interim: "data/interim"
+  thu_muc_processed: "data/processed"
+  tep_trung_gian: "data/interim/du_lieu_hop_nhat.csv"
+  tep_thong_ke_tuyen: "data/interim/thong_ke_tuyen.json"
+  tep_da_lam_sach: "data/processed/du_lieu_sach.csv"
+  thu_muc_hinh: "ket_qua/hinh"
+  thu_muc_bang: "ket_qua/bang"
+  tep_tom_tat: "ket_qua/tom_tat.json"
+  tep_nhat_ky: "ket_qua/nhat_ky.log"
+
+nap_du_lieu:
+  ten_tep_tai_nan: "Accident_Information.csv"
+  ten_tep_phuong_tien: "Vehicle_Information.csv"
+  bang_ma_tai_nan: "utf-8"
+  bang_ma_phuong_tien: "windows-1252"
+  khoa_ghep: "Accident_Index"
+  cot_tai_nan:
+    - "Accident_Index"
+    - "Date"
+    - "Time"
+    - "Year"
+    - "Day_of_Week"
+    - "Accident_Severity"
+    - "Number_of_Vehicles"
+    - "Number_of_Casualties"
+    - "Road_Type"
+    - "Speed_limit"
+    - "Light_Conditions"
+    - "Weather_Conditions"
+    - "Road_Surface_Conditions"
+    - "Urban_or_Rural_Area"
+  cot_phuong_tien:
+    - "Accident_Index"
+    - "Vehicle_Reference"
+    - "Vehicle_Type"
+    - "Age_of_Vehicle"
+    - "Engine_Capacity_.CC."
+    - "Age_Band_of_Driver"
+    - "Sex_of_Driver"
+    - "Journey_Purpose_of_Driver"
+    - "make"
+
+lam_sach:
+  nhan_thieu:
+    - "Data missing or out of range"
+    - "Not known"
+    - "Unknown"
+    - "Unclassified"
+    - "Darkness - lighting unknown"
+    - "Other/Not known (2005-10)"
+    - "NA"
+    - ""
+  khoa_khu_trung:
+    - "Accident_Index"
+    - "Vehicle_Reference"
+  cot_bat_buoc:
+    - "Accident_Index"
+    - "Vehicle_Reference"
+    - "Date"
+    - "Time"
+    - "Year"
+    - "Accident_Severity"
+    - "Number_of_Casualties"
+    - "Road_Type"
+    - "Vehicle_Type"
+  cot_loai_dong_khi_thieu:
+    - "Accident_Index"
+    - "Vehicle_Reference"
+    - "Date"
+    - "Time"
+    - "Accident_Severity"
+  toc_do_hop_le: [20, 30, 40, 50, 60, 70]
+  tuoi_xe_min: 0
+  tuoi_xe_max: 50
+  dung_tich_min: 49
+  dung_tich_max: 20000
+  muc_nghiem_trong:
+    - "Fatal"
+    - "Serious"
+  anh_xa_loai_xe:
+    "Car": "O to con"
+    "Taxi/Private hire car": "Taxi"
+    "Motorcycle 50cc and under": "Xe may"
+    "Motorcycle 125cc and under": "Xe may"
+    "Motorcycle over 125cc and up to 500cc": "Xe may"
+    "Motorcycle over 500cc": "Xe may"
+    "Motorcycle - unknown cc": "Xe may"
+    "Electric motorcycle": "Xe may"
+    "109": "Xe may"
+    "Van / Goods 3.5 tonnes mgw or under": "Xe tai / Van"
+    "Goods over 3.5t. and under 7.5t": "Xe tai / Van"
+    "Goods 7.5 tonnes mgw and over": "Xe tai / Van"
+    "Goods vehicle - unknown weight": "Xe tai / Van"
+    "106": "Xe tai / Van"
+    "108": "Xe tai / Van"
+    "Bus or coach (17 or more pass seats)": "Xe buyt / Khach"
+    "Minibus (8 - 16 passenger seats)": "Xe buyt / Khach"
+    "Pedal cycle": "Xe dap"
+    "Agricultural vehicle": "Khac"
+    "Other vehicle": "Khac"
+    "Mobility scooter": "Khac"
+    "Ridden horse": "Khac"
+    "Tram": "Khac"
+  anh_xa_loai_duong:
+    "Single carriageway": "Duong don (Single)"
+    "Dual carriageway": "Duong doi (Dual)"
+    "Roundabout": "Vong xuyen"
+    "One way street": "Duong mot chieu"
+    "Slip road": "Duong nhanh (Slip)"
+  anh_xa_thoi_tiet:
+    "Fine no high winds": "Quang dang"
+    "Fine + high winds": "Quang dang + gio manh"
+    "Raining no high winds": "Mua"
+    "Raining + high winds": "Mua + gio manh"
+    "Snowing no high winds": "Tuyet"
+    "Snowing + high winds": "Tuyet + gio manh"
+    "Fog or mist": "Suong mu"
+    "Other": "Khac"
+
+phan_tich:
+  co_mau_toi_thieu_to_hop: 30
+  cot_cap_vu:
+    - "Accident_Index"
+    - "Date"
+    - "Year"
+    - "Day_of_Week"
+    - "Accident_Severity"
+    - "Road_Type"
+    - "Speed_limit"
+    - "Light_Conditions"
+    - "Weather_Conditions"
+    - "Road_Surface_Conditions"
+    - "Urban_or_Rural_Area"
+    - "gio"
+    - "khung_gio"
+    - "nhom_loai_duong"
+    - "thoi_tiet_chuan"
+  cot_cap_phuong_tien:
+    - "Vehicle_Reference"
+    - "Vehicle_Type"
+    - "Age_of_Vehicle"
+    - "Engine_Capacity_.CC."
+    - "Age_Band_of_Driver"
+    - "Sex_of_Driver"
+    - "Journey_Purpose_of_Driver"
+    - "make"
+    - "nhom_phuong_tien"
+    - "nhom_tuoi_xe"
+
+bieu_do:
+  dpi: 150
