@@ -63,8 +63,11 @@ lam_sach:
     - "nan"
     - "NaN"
     - ""
-    - "Unknown"
     - "Not known"
+    - "Unknown"
+    - "Other"
+    - "Other / Not known"
+    - "Unclassified"
 
   cot_dien_khong_co:
     - "Carriageway_Hazards"
