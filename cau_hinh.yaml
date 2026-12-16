@@ -1,6 +1,11 @@
 # Cau hinh du an phan tich du lieu tai nan giao thong va phuong tien (UK)
-nhom: "07"
-thanh_vien: []
+nhom: "19"
+
+thanh_vien:
+  - "24280073 Phan Dinh Khai"
+  - "24280095 Duong Nguyen Phong"
+  - "24280114 Do Quang Vu"
+  - "24280071 Nguyen Sanh Huy"
 cau_hoi: >
   So vu tai nan theo gio trong tuan tap trung vao nhung khung gio nao,
   va muc tap trung do khac nhau ra sao giua cac loai duong va loai phuong tien?
@@ -58,6 +63,8 @@ lam_sach:
     - "nan"
     - "NaN"
     - ""
+    - "Unknown"
+    - "Not known"
 
   cot_dien_khong_co:
     - "Carriageway_Hazards"
