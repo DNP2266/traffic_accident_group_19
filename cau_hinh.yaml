@@ -56,18 +56,13 @@ lam_sach:
 
   chuoi_thieu_an:
     - "Data missing or out of range"
-    - "NA"
-    - "N/A"
-    - "null"
-    - "NULL"
-    - "nan"
-    - "NaN"
-    - ""
     - "Not known"
     - "Unknown"
     - "Other"
     - "Other / Not known"
     - "Unclassified"
+    - "Unallocated"
+    - "Other/Not known (2005-10)"
 
   cot_dien_khong_co:
     - "Carriageway_Hazards"
