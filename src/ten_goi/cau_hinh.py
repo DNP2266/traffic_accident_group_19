@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-# src/giao_thong/cau_hinh.py -> thư mục gốc dự án
+# src/ten_goi/cau_hinh.py -> thư mục gốc dự án
 PROJECT_DIR = Path(__file__).resolve().parent.parent.parent
 FILE_CAU_HINH = PROJECT_DIR / "cau_hinh.yaml"
 
@@ -12,7 +12,7 @@ TEN_DATASET_MAC_DINH = "tsiaras/uk-road-safety-accidents-and-vehicles"
 FILE_TYPE_HOP_LE = {"csv", "parquet", "json"}
 PHUONG_PHAP_TUONG_QUAN = {"pearson", "spearman", "kendall"}
 
-# Giá trị mặc định cho các mục tuỳ chọn (YAML ghi đè lên đây)
+# Giá trị mặc định cho các mục tuỳ chọn 
 PHAN_TICH_MAC_DINH = {
     "missing_values": True,
     "duplicate_values": True,
