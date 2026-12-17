@@ -24,234 +24,134 @@ duong_dan:
   tep_tom_tat: "ket_qua/tom_tat.json"
   tep_nhat_ky: "ket_qua/nhat_ky.log"
 
+# -----------------------------------------------------------------------------
+# 4. Lam sach du lieu
+# -----------------------------------------------------------------------------
 lam_sach:
-  cot_bat_buoc:
-    - "Accident_Index"
-    - "Accident_Severity"
-    - "Date"
-    - "Day_of_Week"
-    - "Time"
-    - "Road_Type"
-    - "Speed_limit"
-    - "Number_of_Casualties"
-    - "Number_of_Vehicles"
-    - "Vehicle_Reference"
-    - "Vehicle_Type"
-    - "Age_Band_of_Driver"
-    - "Sex_of_Driver"
 
-  cot_khoa:
-    - "Accident_Index"
-    - "Vehicle_Reference"
+  gia_tri_thieu:
+    tai_nan:
+    # vì quá nhiều cột Na hơn 98% nên xóa cột này.
+      Carriageway_Hazards                            :
+        phuong_phap: xoa_cot
+    # vì quá nhiều cột Na hơn 97% nên xóa cột này.
+      Special_Conditions_at_Site:
+        phuong_phap: xoa_cot
+    # - Mode (giá trị xuất hiện nhiều nhất) theo nhóm Road_Type và Urban_or_Rural_Area 
+    # hợp lý hơn nếu thực sự cần điền.
+      Speed_limit:
+        phuong_phap: mode_theo_nhom
+        nhom:
+          - Road_Type
+          - Urban_or_Rural_Area
+    phuong_tien:
+    # vì các cột này có quá nhiều giá trị Na nên xóa cột.
+      Hit_Object_in_Carriageway:
+        phuong_phap: xoa_cot
+      Hit_Object_off_Carriageway:
+        phuong_phap: xoa_cot
+      Skidding_and_Overturning:
+        phuong_phap: xoa_cot
+    # Không thể suy ra tuổi xe nếu không có thông tin về năm sản xuất hoặc đăng ký xe.
+      Age_of_Vehicle:
+        phuong_phap: giu_nguyen
+    # Đây là chỉ số phân nhóm mức độ thiếu thốn kinh tế - xã hội từ 1 đến 10, không thể tự suy đoán.
+      Driver_IMD_Decile:
+        phuong_phap: giu_nguyen
+    # Không thể suy ra dung tích động cơ nếu không có thông tin về loại xe và động cơ.
+      Engine_Capacity_.CC.:
+        phuong_phap: giu_nguyen
+    # Không thể suy ra vị trí xe nếu không có thông tin về loại xe và vị trí trên đường.
+      Vehicle_Location.Restricted_Lane:
+        phuong_phap: giu_nguyen
 
-  cot_ngay:
-    - "Date"
 
-  cot_gio:
-    - "Time"
+  kieu_du_lieu_sai:
+    tai_nan:
+      Date:
+        phuong_phap: datetime
+        format: "%d/%m/%Y"   
+      Time:
+        phuong_phap: time
+        format: "%H:%M"
 
-  dinh_dang_ngay:
-    - "%Y-%m-%d"
-    - "%d/%m/%Y"
+  chuan_hoa_danh_muc:
+    tai_nan:
+      Road_Type:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Unknown'
+          - 'Data missing or out of range'
+      Weather_Conditions:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Unknown'
+          - 'Data missing or out of range'
+          - 'Other'
+      Urban_or_Rural_Area:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Unallocated'
+      Junction_Control:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Not known'
+          - 'Data missing or out of range'
+      Junction_Detail:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+      Light_Conditions:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+      Road_Surface_Conditions:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+    
 
-  chuoi_thieu_an:
-    - "Data missing or out of range"
-    - "Not known"
-    - "Unknown"
-    - "Other"
-    - "Other / Not known"
-    - "Unclassified"
-    - "Unallocated"
-    - "Other/Not known (2005-10)"
+    phuong_tien:
+      Driver_Home_Area_Type:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+      Journey_Purpose_of_Driver:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+          - 'Not known'
+          - 'Other/Not known (2005-10)'
+          - 'Other'
+      Junction_Location:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+      Sex_of_Driver:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+          - 'Not known'
+      Towing_and_Articulation:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+          - 'Other tow'
+      Vehicle_Leaving_Carriageway:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+      Was_Vehicle_Left_Hand_Drive:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+      X1st_Point_of_Impact:
+        phuong_phap: chuyen_na
+        danh_muc:
+          - 'Data missing or out of range'
+  
+  danh_muc_trung: {}
 
-  cot_dien_khong_co:
-    - "Carriageway_Hazards"
-    - "Special_Conditions_at_Site"
-    - "Hit_Object_in_Carriageway"
-    - "Hit_Object_off_Carriageway"
-    - "Skidding_and_Overturning"
-
-  gia_tri_mac_dinh_khong_co: "None"
-  gia_tri_mac_dinh_danh_muc: "Unknown"
-
-  cot_so:
-    Speed_limit:
-      min: 5.0
-      max: 100.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-    Number_of_Casualties:
-      min: 1.0
-      max: 200.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-    Number_of_Vehicles:
-      min: 1.0
-      max: 200.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-    Vehicle_Reference:
-      min: 1.0
-      max: 200.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-    Year:
-      min: 1990.0
-      max: 2030.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-    Age_of_Vehicle:
-      min: 0.0
-      max: 120.0
-      kieu: "float"
-      chien_luoc_dien: "median"
-    Engine_Capacity_.CC.:
-      min: 10.0
-      max: 30000.0
-      kieu: "float"
-      chien_luoc_dien: "median"
-    Driver_IMD_Decile:
-      min: 1.0
-      max: 10.0
-      kieu: "float"
-      chien_luoc_dien: "median"
-    Latitude:
-      min: 49.0
-      max: 61.5
-      kieu: "float"
-      chien_luoc_dien: "median_theo_nhom"
-      nhom: "Police_Force"
-    Longitude:
-      min: -9.0
-      max: 2.5
-      kieu: "float"
-      chien_luoc_dien: "median_theo_nhom"
-      nhom: "Police_Force"
-    1st_Road_Number:
-      min: 0.0
-      max: 99999.0
-      kieu: "float"
-      chien_luoc_dien: "median"
-    2nd_Road_Number:
-      min: 0.0
-      max: 99999.0
-      kieu: "float"
-      chien_luoc_dien: "median"
-    Did_Police_Officer_Attend_Scene_of_Accident:
-      min: 1.0
-      max: 3.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-    Pedestrian_Crossing-Human_Control:
-      min: 0.0
-      max: 2.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-    Pedestrian_Crossing-Physical_Facilities:
-      min: 0.0
-      max: 9.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-    Vehicle_Location.Restricted_Lane:
-      min: 0.0
-      max: 10.0
-      kieu: "int"
-      chien_luoc_dien: "median"
-
-  cot_danh_muc:
-    - "Accident_Severity"
-    - "Day_of_Week"
-    - "Road_Type"
-    - "Light_Conditions"
-    - "Weather_Conditions"
-    - "Road_Surface_Conditions"
-    - "Urban_or_Rural_Area"
-    - "Junction_Control"
-    - "Junction_Detail"
-    - "InScotland"
-    - "Age_Band_of_Driver"
-    - "Sex_of_Driver"
-    - "Driver_Home_Area_Type"
-    - "Journey_Purpose_of_Driver"
-    - "Junction_Location"
-    - "Propulsion_Code"
-    - "Towing_and_Articulation"
-    - "Vehicle_Leaving_Carriageway"
-    - "Vehicle_Manoeuvre"
-    - "Vehicle_Type"
-    - "Was_Vehicle_Left_Hand_Drive"
-    - "X1st_Point_of_Impact"
-    - "2nd_Road_Class"
-    - "make"
-    - "model"
-
-  cot_chu_hoa:
-    - "make"
-
-  quy_tac_chuan_hoa:
-    Accident_Severity:
-      "slight": "Slight"
-      "serious": "Serious"
-      "fatal": "Fatal"
-    Day_of_Week:
-      "monday": "Monday"
-      "tuesday": "Tuesday"
-      "wednesday": "Wednesday"
-      "thursday": "Thursday"
-      "friday": "Friday"
-      "saturday": "Saturday"
-      "sunday": "Sunday"
-    Road_Type:
-      "single carriageway": "Single carriageway"
-      "dual carriageway": "Dual carriageway"
-      "roundabout": "Roundabout"
-      "one way street": "One way street"
-      "slip road": "Slip road"
-      "unknown": "Unknown"
-    Urban_or_Rural_Area:
-      "urban": "Urban"
-      "rural": "Rural"
-      "unallocated": "Unknown"
-    Sex_of_Driver:
-      "male": "Male"
-      "female": "Female"
-      "not known": "Unknown"
-      "unknown": "Unknown"
-    Journey_Purpose_of_Driver:
-      "not known": "Unknown"
-      "other/not known (2005-10)": "Unknown"
-      "unknown": "Unknown"
-      "journey as part of work": "Journey as part of work"
-      "commuting to/from work": "Commuting to/from work"
-      "taking pupil to/from school": "Taking pupil to/from school"
-      "pupil riding to/from school": "Pupil riding to/from school"
-      "other": "Other"
-    Vehicle_Type:
-      "car": "Car"
-      "taxi/private hire car": "Taxi"
-      "pedal cycle": "Bicycle"
-      "motorcycle 50cc and under": "Motorcycle"
-      "motorcycle 125cc and under": "Motorcycle"
-      "motorcycle over 125cc and up to 500cc": "Motorcycle"
-      "motorcycle over 500cc": "Motorcycle"
-      "motorcycle - unknown cc": "Motorcycle"
-      "electric motorcycle": "Motorcycle"
-      "van / goods 3.5 tonnes mgw or under": "Van / Light goods"
-      "goods over 3.5t. and under 7.5t": "Heavy goods"
-      "goods 7.5 tonnes mgw and over": "Heavy goods"
-      "goods vehicle - unknown weight": "Heavy goods"
-      "bus or coach (17 or more pass seats)": "Bus / Coach"
-      "minibus (8 - 16 passenger seats)": "Minibus"
-      "agricultural vehicle": "Agricultural vehicle"
-      "mobility scooter": "Mobility scooter"
-      "ridden horse": "Ridden horse"
-      "tram": "Tram"
-      "other vehicle": "Other vehicle"
-      "109": "Unknown"
-    make:
-      "vw": "VOLKSWAGEN"
-      "mercedes-benz": "MERCEDES"
-      "mercedes benz": "MERCEDES"
 
 nguon_du_lieu:
   - ten: "Thong tin vu tai nan (UK)"
