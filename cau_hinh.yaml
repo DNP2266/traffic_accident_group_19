@@ -10,19 +10,76 @@ cau_hoi: >
   So vu tai nan theo gio trong tuan tap trung vao nhung khung gio nao,
   va muc tap trung do khac nhau ra sao giua cac loai duong va loai phuong tien?
 seed: 20262
-
+# -----------------------------------------------------------------------------
+# 1. Duong dan
+# -----------------------------------------------------------------------------
 duong_dan:
-  du_lieu_tho_tai_nan: "data/raw/Accident_Information.csv"
-  du_lieu_tho_phuong_tien: "data/raw/Vehicle_Information.csv"
-  thu_muc_ngoai: "data/external"
-  thu_muc_trung_gian: "data/interim"
-  thu_muc_sach: "data/processed"
-  du_lieu_sach: "data/processed/du_lieu_sach.parquet"
-  thu_muc_ket_qua: "ket_qua"
-  thu_muc_hinh: "ket_qua/hinh"
-  thu_muc_bang: "ket_qua/bang"
-  tep_tom_tat: "ket_qua/tom_tat.json"
-  tep_nhat_ky: "ket_qua/nhat_ky.log"
+  du_lieu:
+    tai_nan: "data/raw/Accident_Information.csv"
+    phuong_tien: "data/raw/Vehicle_Information.csv"
+    trung_gian: "data/interim"
+    da_lam_sach: "data/processed/tai_nan_da_lam_sach.csv"
+  ket_qua:
+    thu_muc: "ket_qua"
+    hinh: "ket_qua/hinh"
+    bang: "ket_qua/bang"
+    tom_tat: "ket_qua/tom_tat.json"
+    nhat_ky: "ket_qua/nhat_ky.log"
+
+# -----------------------------------------------------------------------------
+# 2. Mo ta nguon du lieu va cac cot can su dung
+# -----------------------------------------------------------------------------
+nguon_du_lieu:
+  tai_nan:
+    ten: "Accident Information"
+    loai: "csv"
+    duong_dan: "data/raw/Accident_Information.csv"
+    giay_phep: "<chua co>"
+    url_goc: "<chua co>"
+    khoa: "Accident_Index"
+    cot_bat_buoc:
+      - "Accident_Index"
+      - "Accident_Severity"
+      - "Date"
+      - "Road_Type"
+    cot_su_dung:
+      - "Accident_Index"
+      - "Accident_Severity"
+      - "Date"
+      - "Road_Type"
+
+  phuong_tien:
+    ten: "Vehicle Information"
+    loai: "csv"
+    duong_dan: "data/raw/Vehicle_Information.csv"
+    giay_phep: "<chua co>"
+    url_goc: "<chua co>"
+    khoa: "Accident_Index"
+    khoa_ban_ghi:
+      - "Accident_Index"
+      - "Vehicle_Reference"
+    cot_bat_buoc:
+      - "Accident_Index"
+      - "Vehicle_Reference"
+      - "Age_of_Vehicle"
+    cot_su_dung:
+      - "Accident_Index"
+      - "Vehicle_Reference"
+      - "Age_of_Vehicle"
+# -----------------------------------------------------------------------------
+# 3. Hop nhat hai nguon
+# -----------------------------------------------------------------------------
+
+hop_nhat:
+  bang_chinh: "phuong_tien"
+  bang_phu: "tai_nan"
+  khoa: "Accident_Index"
+  kieu: "left"
+  validate: "many_to_one"
+  hau_to_cot:
+    - "_phuong_tien"
+    - "_tai_nan"
+  xu_ly_khoa_khong_khop: "giu_ban_ghi_va_ghi_nhat_ky"
 
 # -----------------------------------------------------------------------------
 # 4. Lam sach du lieu
