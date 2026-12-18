@@ -414,21 +414,123 @@ class PhanTichTheoLoaiDuong:
 
 
 class PhanTichTyLeNghiemTrong:
-    """Phân tích tỷ lệ tai nạn nghiêm trọng."""
+    """Phan tich va so sanh ty le tai nan nghiem trong."""
 
-    def theo_nhom(self, df, cot_nhom):
-        """Tính tỷ lệ tai nạn nghiêm trọng theo nhóm."""
+    def __init__(
+        self,
+        nguong_mau: int = 30
+    ) -> None:
 
-        return tong_hop(df, cot_nhom)
+        if (
+            isinstance(nguong_mau, bool)
+            or not isinstance(nguong_mau, int)
+            or nguong_mau < 1
+        ):
+            raise LoiPhanTichError(
+                "Nguong mau phai la so nguyen duong."
+            )
 
-    def ty_le_cao_nhat(self, df, cot_nhom, cot_ty_le='ty_le_tu_vong'):
-        """Tìm nhóm có tỷ lệ cao nhất."""
+        self._nguong_mau = nguong_mau
 
-        ket_qua = tong_hop(df, cot_nhom)
+    @property
+    def nguong_mau(self) -> int:
+        """Tra ve nguong mau toi thieu."""
 
-        return ket_qua.loc[
-            ket_qua[cot_ty_le].idxmax()
+        return self._nguong_mau
+
+    def theo_nhom(
+        self,
+        df: pd.DataFrame,
+        cot_nhom: str | list[str]
+    ) -> pd.DataFrame:
+        """Tinh ty le KSI theo nhom."""
+
+        return tong_hop(
+            df,
+            cot_nhom
+        )
+
+    def ty_le_cao_nhat(
+        self,
+        bang: pd.DataFrame,
+        cot_ty_le: str = "ty_le_vu_nghiem_trong_pct"
+    ) -> pd.DataFrame:
+        """Tim nhom co ty le KSI cao nhat va du nguong mau."""
+
+        if bang.empty:
+            raise DuLieuRongError(
+                "Bang ket qua rong."
+            )
+
+        cot_bat_buoc = [
+            "so_vu",
+            cot_ty_le
         ]
+
+        cot_thieu = [
+            cot for cot in cot_bat_buoc
+            if cot not in bang.columns
+        ]
+
+        if cot_thieu:
+            raise ThieuCotError(
+                f"Thieu cot: {cot_thieu}"
+            )
+
+        hop_le = bang.loc[
+            (bang["so_vu"] >= self._nguong_mau)
+            & bang[cot_ty_le].notna()
+        ].copy()
+
+        if hop_le.empty:
+            return hop_le.reset_index(drop=True)
+
+        ty_le_max = hop_le[cot_ty_le].max()
+
+        return hop_le.loc[
+            hop_le[cot_ty_le] == ty_le_max
+        ].reset_index(drop=True)
+
+    def so_sanh_voi_trung_binh(
+        self,
+        bang: pd.DataFrame,
+        ty_le_chung: float
+    ) -> pd.DataFrame:
+        """So sanh KSI tung nhom voi KSI chung."""
+
+        if bang.empty:
+            raise DuLieuRongError(
+                "Bang ket qua rong."
+            )
+
+        cot = "ty_le_vu_nghiem_trong_pct"
+
+        if cot not in bang.columns:
+            raise ThieuCotError(
+                f"Thieu cot {cot}."
+            )
+
+        if not np.isfinite(ty_le_chung) or not (
+            0 <= ty_le_chung <= 100
+        ):
+            raise LoiPhanTichError(
+                "Ty le chung phai nam trong khoang 0-100."
+            )
+
+        ket_qua = bang.copy()
+
+        ket_qua["chenh_lech_diem_phan_tram"] = (
+            ket_qua[cot] - ty_le_chung
+        ).round(4)
+
+        return ket_qua
+
+    def __repr__(self) -> str:
+
+        return (
+            f"PhanTichTyLeNghiemTrong("
+            f"nguong_mau={self._nguong_mau})"
+        )
 
 class PhanTichTheoThoiGian:
     """Phan tich tai nan theo ngay, nam va khung gio."""
