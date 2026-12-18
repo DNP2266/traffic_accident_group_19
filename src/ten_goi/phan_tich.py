@@ -1731,6 +1731,204 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
 
         return danh_sach_tep
 
+    @staticmethod
+    def _chon_nhom(
+        bang: pd.DataFrame,
+        cot_nhom: list[str],
+        nguong_mau: int,
+        cao_nhat: bool = True
+    ) -> dict[str, object] | None:
+        """Chon nhom co ty le KSI cao hoac thap nhat."""
+
+        hop_le = bang.loc[
+            bang["so_vu"] >= nguong_mau
+        ].copy()
+
+        if hop_le.empty:
+            return None
+
+        hop_le = hop_le.sort_values(
+            by=[
+                "ty_le_vu_nghiem_trong_pct",
+                "so_vu"
+            ] + cot_nhom,
+            ascending=[
+                not cao_nhat,
+                False
+            ] + [True] * len(cot_nhom),
+            kind="stable"
+        )
+
+        dong = hop_le.iloc[0]
+
+        ket_qua = {
+            cot: str(dong[cot])
+            for cot in cot_nhom
+        }
+
+        ket_qua["so_vu"] = int(
+            dong["so_vu"]
+        )
+
+        ket_qua["so_vu_nghiem_trong"] = int(
+            dong["so_vu_nghiem_trong"]
+        )
+
+        ket_qua["ty_le_vu_nghiem_trong_pct"] = float(
+            dong["ty_le_vu_nghiem_trong_pct"]
+        )
+
+        return ket_qua
+
+    def tra_loi_cau_hoi(
+        self
+    ) -> dict[str, object]:
+        """Rut trich cac chi so tra loi cau hoi nghien cuu."""
+
+        nguong = self.ty_le.nguong_mau
+
+        bang_tuoi = tong_hop(
+            self._du_lieu,
+            ["nhom_tuoi_xe"]
+        )
+
+        bang_duong = tong_hop(
+            self._du_lieu,
+            ["nhom_loai_duong"]
+        )
+
+        bang_gio = tong_hop(
+            self._du_lieu,
+            ["khung_gio"]
+        )
+
+        cac_bang = self.bang_ket_qua
+
+        bang_to_hop = cac_bang[
+            "b1_to_hop_tuoi_xe_va_loai_duong"
+        ]
+
+        bang_xe = cac_bang[
+            "b3_theo_nhom_phuong_tien"
+        ]
+
+        bang_thoi_tiet = cac_bang[
+            "b4_theo_dieu_kien_moi_truong"
+        ]
+
+        # Khong xep hang cac nhom chua xac dinh.
+        bang_tuoi = bang_tuoi.loc[
+            bang_tuoi["nhom_tuoi_xe"] != "Khong ro"
+        ]
+
+        bang_duong = bang_duong.loc[
+            bang_duong["nhom_loai_duong"] != "Unknown"
+        ]
+
+        bang_to_hop = bang_to_hop.loc[
+            (bang_to_hop["nhom_tuoi_xe"] != "Khong ro")
+            & (
+                bang_to_hop["nhom_loai_duong"]
+                != "Unknown"
+            )
+        ]
+
+        bang_gio = bang_gio.loc[
+            bang_gio["khung_gio"] != "Khong ro"
+        ]
+
+        bang_thoi_tiet = bang_thoi_tiet.loc[
+            ~bang_thoi_tiet["thoi_tiet_chuan"].isin(
+                ["Khong ro", "Khac"]
+            )
+        ]
+
+        bang_xe = bang_xe.loc[
+            bang_xe["nhom_phuong_tien"]
+            != "Khac/Khong ro"
+        ]
+
+        return {
+            "pham_vi_nam_du_lieu_ghep": "2005-2016",
+
+            "so_vu_hop_le": self.so_vu,
+
+            "so_luot_phuong_tien":
+                self.so_luot_phuong_tien,
+
+            "so_vu_nghiem_trong":
+                self.so_vu_nghiem_trong,
+
+            "tong_thuong_vong_cap_vu":
+                self.tong_so_nguoi_thuong_vong,
+
+            "ty_le_vu_nghiem_trong_pct":
+                self.ty_le_nghiem_trong_chung,
+
+            "nguong_mau_toi_thieu": nguong,
+
+            "nhom_tuoi_xe_cao_nhat":
+                self._chon_nhom(
+                    bang_tuoi,
+                    ["nhom_tuoi_xe"],
+                    nguong
+                ),
+
+            "nhom_tuoi_xe_thap_nhat":
+                self._chon_nhom(
+                    bang_tuoi,
+                    ["nhom_tuoi_xe"],
+                    nguong,
+                    cao_nhat=False
+                ),
+
+            "loai_duong_cao_nhat":
+                self._chon_nhom(
+                    bang_duong,
+                    ["nhom_loai_duong"],
+                    nguong
+                ),
+
+            "loai_duong_thap_nhat":
+                self._chon_nhom(
+                    bang_duong,
+                    ["nhom_loai_duong"],
+                    nguong,
+                    cao_nhat=False
+                ),
+
+            "to_hop_cao_nhat":
+                self._chon_nhom(
+                    bang_to_hop,
+                    [
+                        "nhom_tuoi_xe",
+                        "nhom_loai_duong"
+                    ],
+                    nguong
+                ),
+
+            "khung_gio_cao_nhat":
+                self._chon_nhom(
+                    bang_gio,
+                    ["khung_gio"],
+                    nguong
+                ),
+
+            "thoi_tiet_cao_nhat":
+                self._chon_nhom(
+                    bang_thoi_tiet,
+                    ["thoi_tiet_chuan"],
+                    nguong
+                ),
+
+            "nhom_phuong_tien_cao_nhat":
+                self._chon_nhom(
+                    bang_xe,
+                    ["nhom_phuong_tien"],
+                    nguong
+                )
+        }
+
     def __len__(self) -> int:
 
         return self.so_vu
@@ -1756,49 +1954,23 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
             f"KSI={self.ty_le_nghiem_trong_chung:.4f}%"
         )
 
-def tra_loi_cau_hoi(bo_phan):
-    """Tổng hợp các kết quả trực tiếp trả lời câu hỏi đề tài."""
+def tra_loi_cau_hoi(
+    df: pd.DataFrame
+) -> dict[str, object]:
+    """Tra loi cac cau hoi nghien cuu tu bang du lieu sach.
 
-    tn = bo_phan.du_lieu_tai_nan
-    pt = bo_phan.du_lieu_ket_hop
+    Tham so:
+        df: DataFrame da lam sach va ghep hai nguon.
 
-    ket_qua = {
-        # 1. Mức độ nghiêm trọng
-        'theo_ngay_trong_tuan':
-            bo_phan.theo_thoi_gian.theo_ngay_trong_tuan(tn),
+    Tra ve:
+        Tu dien cac chi so co the chuyen sang JSON.
 
-        'theo_nam':
-            bo_phan.theo_thoi_gian.theo_nam(tn),
+    Ngoai le:
+        DuLieuRongError: Du lieu rong.
+        ThieuCotError: Thieu cot bat buoc.
+        LoiPhanTichError: Du lieu khong hop le.
+    """
 
-        'theo_loai_duong':
-            bo_phan.theo_duong.theo_loai_duong(tn),
+    bo_phan = BoPhanTichTaiNan(df)
 
-        'theo_khu_vuc':
-            bo_phan.theo_duong.theo_khu_vuc(tn),
-
-        'theo_thoi_diem':
-            bo_phan.theo_thoi_gian.theo_thoi_diem(tn),
-
-        # 2. Đặc điểm phương tiện
-        'theo_loai_xe':
-            bo_phan.theo_loai_xe.phan_tich(pt),
-
-        'theo_nhom_tuoi':
-            bo_phan.theo_tuoi.phan_tich(pt),
-
-        'tuoi_xe_va_loai_xe':
-            bo_phan.theo_loai_xe.theo_nhom_tuoi(pt),
-
-        # 3. Yếu tố môi trường
-        'theo_mat_duong':
-            bo_phan.moi_truong.theo_mat_duong(tn),
-
-        'theo_thoi_tiet':
-            bo_phan.moi_truong.theo_thoi_tiet(tn),
-
-        # 4. Phân tích kết hợp
-        'tuoi_xe_va_loai_duong':
-            bo_phan.theo_tuoi.theo_loai_duong(pt)
-    }
-
-    return ket_qua
+    return bo_phan.tra_loi_cau_hoi()
