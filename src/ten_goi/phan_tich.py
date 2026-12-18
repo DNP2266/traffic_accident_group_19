@@ -1173,35 +1173,286 @@ class PhanTichTheoLoaiXe:
             ]
         )
 
-class BoPhanTichTaiNan:
-    """Điều phối các phép tổng hợp và trả lời câu hỏi phân tích."""
+class BoPhanTichTaiNan(PhanTichDuLieu):
+    """Dieu phoi phan tich tai nan theo cap vu va cap xe."""
 
-    def __init__(self, du_lieu_tai_nan, du_lieu_phuong_tien):
-
-        self.du_lieu_tai_nan = du_lieu_tai_nan.copy()
-        self.du_lieu_phuong_tien = du_lieu_phuong_tien.copy()
+    def __init__(
+        self,
+        du_lieu: pd.DataFrame,
+        nguong_mau: int = 30
+    ) -> None:
 
         self.thong_ke = ThongKeCoBan()
         self.theo_tuoi = PhanTichTheoNhomTuoi()
         self.theo_duong = PhanTichTheoLoaiDuong()
         self.theo_loai_xe = PhanTichTheoLoaiXe()
-        self.ty_le = PhanTichTyLeNghiemTrong()
         self.theo_thoi_gian = PhanTichTheoThoiGian()
         self.moi_truong = PhanTichMoiTruong()
 
-        # Ghép thông tin tai nạn vào từng phương tiện.
-        self.du_lieu_ket_hop = self.du_lieu_phuong_tien.merge(
-            self.du_lieu_tai_nan[
-                [
-                    'Accident_Index',
-                    'Accident_Severity',
-                    'Road_Type',
-                    'Urban_or_Rural_Area'
-                ]
+        self.ty_le = PhanTichTyLeNghiemTrong(
+            nguong_mau
+        )
+
+        self.tong_quan = PhanTichTaiNan()
+
+        self.ket_hop = PhanTichKetHop(
+            nguong_mau
+        )
+
+        self._du_lieu = self.chuan_bi_du_lieu(
+            du_lieu
+        )
+
+        self._du_lieu_cap_vu = (
+            self._du_lieu
+            .drop_duplicates(
+                subset=["Accident_Index"]
+            )
+            .reset_index(drop=True)
+        )
+
+        self._bang_ket_qua = {}
+
+    @staticmethod
+    def chuan_bi_du_lieu(
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Kiem tra va chuan hoa bang du lieu da ghep."""
+
+        if not isinstance(df, pd.DataFrame):
+            raise LoiPhanTichError(
+                "Du lieu dau vao phai la DataFrame."
+            )
+
+        if df.empty:
+            raise DuLieuRongError(
+                "Du lieu phan tich rong."
+            )
+
+        cot_bat_buoc = [
+            "Accident_Index",
+            "Vehicle_Reference",
+            "Accident_Severity",
+            "Year",
+            "Age_of_Vehicle",
+            "Vehicle_Type",
+            "Road_Type",
+            "Weather_Conditions",
+            "Number_of_Casualties"
+        ]
+
+        cot_thieu = [
+            cot for cot in cot_bat_buoc
+            if cot not in df.columns
+        ]
+
+        if cot_thieu:
+            raise ThieuCotError(
+                f"Thieu cot: {cot_thieu}"
+            )
+
+        ket_qua = df.copy()
+
+        ket_qua["Year"] = pd.to_numeric(
+            ket_qua["Year"],
+            errors="coerce"
+        )
+
+        ket_qua = ket_qua.loc[
+            ket_qua["Year"].between(2005, 2016)
+        ].copy()
+
+        if ket_qua.empty:
+            raise DuLieuRongError(
+                "Khong co du lieu trong giai doan 2005-2016."
+            )
+
+        khoa_xe = [
+            "Accident_Index",
+            "Vehicle_Reference"
+        ]
+
+        if ket_qua[khoa_xe].isna().any().any():
+            raise LoiPhanTichError(
+                "Khoa tai nan hoac phuong tien bi thieu."
+            )
+
+        if not ket_qua["Accident_Severity"].isin(
+            ["Fatal", "Serious", "Slight"]
+        ).all():
+            raise LoiPhanTichError(
+                "Muc do tai nan khong hop le."
+            )
+
+        cot_cap_vu = [
+            "Accident_Severity",
+            "Year",
+            "Road_Type",
+            "Weather_Conditions",
+            "Number_of_Casualties"
+        ]
+
+        for cot in ["Hour", "Time"]:
+            if cot in ket_qua.columns:
+                cot_cap_vu.append(cot)
+
+        mau_thuan = (
+            ket_qua.groupby("Accident_Index")[cot_cap_vu]
+            .nunique(dropna=False)
+            .gt(1)
+            .any()
+            .any()
+        )
+
+        if mau_thuan:
+            raise LoiPhanTichError(
+                "Thong tin cap vu tai nan khong nhat quan."
+            )
+
+        if ket_qua.duplicated(khoa_xe).any():
+            raise LoiPhanTichError(
+                "Trung khoa Accident_Index va Vehicle_Reference."
+            )
+
+        ket_qua["Year"] = (
+            ket_qua["Year"].astype("int64")
+        )
+
+        ket_qua["la_nghiem_trong"] = np.where(
+            ket_qua["Accident_Severity"].isin(
+                ["Fatal", "Serious"]
+            ),
+            1,
+            0
+        ).astype("int8")
+
+        ket_qua = (
+            PhanTichTheoNhomTuoi
+            .tao_nhom_tuoi(ket_qua)
+        )
+
+        ket_qua = (
+            PhanTichTheoLoaiDuong
+            .chuan_hoa_loai_duong(ket_qua)
+        )
+
+        ket_qua = (
+            PhanTichTheoLoaiXe
+            .chuan_hoa_loai_xe(ket_qua)
+        )
+
+        ket_qua = (
+            PhanTichTheoThoiGian
+            .chuan_hoa_khung_gio(ket_qua)
+        )
+
+        ket_qua = (
+            PhanTichMoiTruong
+            .chuan_hoa_thoi_tiet(ket_qua)
+        )
+
+        return ket_qua.reset_index(drop=True)
+
+    @property
+    def du_lieu_cap_vu(self) -> pd.DataFrame:
+        """Moi dong tuong ung mot vu tai nan."""
+
+        return self._du_lieu_cap_vu.copy()
+
+    @property
+    def du_lieu_cap_xe(self) -> pd.DataFrame:
+        """Moi dong tuong ung mot luot phuong tien."""
+
+        return self._du_lieu.copy()
+
+    @property
+    def so_vu(self) -> int:
+
+        return len(self._du_lieu_cap_vu)
+
+    @property
+    def so_luot_phuong_tien(self) -> int:
+
+        return len(self._du_lieu)
+
+    @property
+    def so_vu_nghiem_trong(self) -> int:
+
+        return int(
+            self._du_lieu_cap_vu[
+                "la_nghiem_trong"
+            ].sum()
+        )
+
+    @property
+    def ty_le_nghiem_trong_chung(self) -> float:
+
+        return self.thong_ke.tinh_ty_le_nghiem_trong(
+            self._du_lieu_cap_vu["la_nghiem_trong"]
+        )
+
+    @property
+    def tong_so_nguoi_thuong_vong(self) -> int:
+
+        thuong_vong = pd.to_numeric(
+            self._du_lieu_cap_vu[
+                "Number_of_Casualties"
             ],
-            on='Accident_Index',
-            how='left',
-            validate='many_to_one'
+            errors="coerce"
+        )
+
+        if (
+            thuong_vong.isna().any()
+            or not np.isfinite(thuong_vong).all()
+            or (thuong_vong < 0).any()
+            or (thuong_vong % 1 != 0).any()
+        ):
+            raise LoiPhanTichError(
+                "So nguoi thuong vong khong hop le."
+            )
+
+        return int(thuong_vong.sum())
+
+    def phan_tich(
+        self,
+        du_lieu: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Trien khai phuong thuc cua lop cha."""
+
+        return self.tong_quan.phan_bo_muc_do(
+            du_lieu
+        )
+
+    def thuc_hien(self) -> pd.DataFrame:
+        """Thuc hien phan tich tong quan."""
+
+        return self.phan_tich(
+            self._du_lieu_cap_vu
+        )
+
+    def __len__(self) -> int:
+
+        return self.so_vu
+
+    def __getitem__(self, ten_cot: str) -> pd.Series:
+
+        return self._du_lieu[ten_cot].copy()
+
+    def __repr__(self) -> str:
+
+        return (
+            f"BoPhanTichTaiNan("
+            f"so_vu={self.so_vu}, "
+            f"so_luot_phuong_tien="
+            f"{self.so_luot_phuong_tien})"
+        )
+
+    def __str__(self) -> str:
+
+        return (
+            f"Bo phan tich: {self.so_vu} vu tai nan, "
+            f"{self.so_luot_phuong_tien} luot phuong tien, "
+            f"KSI={self.ty_le_nghiem_trong_chung:.4f}%"
         )
 
 def tra_loi_cau_hoi(bo_phan):
