@@ -726,33 +726,149 @@ class PhanTichMoiTruong:
         )
 
 class PhanTichTheoLoaiXe:
-    """Phân tích tai nạn theo loại phương tiện."""
+    """Phan tich tai nan theo nhom phuong tien."""
 
-    def phan_tich(self, df):
-        """Thống kê tai nạn theo loại phương tiện."""
+    @staticmethod
+    def chuan_hoa_loai_xe(
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Chuan hoa loai phuong tien thanh 7 nhom."""
 
-        df = df.dropna(subset=['Vehicle_Type'])
+        if df.empty:
+            raise DuLieuRongError(
+                "Du lieu phuong tien rong."
+            )
 
-        return tong_hop(
-            df,
-            'Vehicle_Type'
+        if "Vehicle_Type" not in df.columns:
+            raise ThieuCotError(
+                "Thieu cot Vehicle_Type."
+            )
+
+        ket_qua = df.copy()
+
+        loai_xe = (
+            ket_qua["Vehicle_Type"]
+            .astype("string")
+            .str.strip()
+            .str.lower()
+            .fillna("unknown")
         )
 
-    def dem_tan_suat(self, df):
-        """Đếm số phương tiện thuộc từng loại."""
+        dieu_kien = [
+            loai_xe.eq("car").to_numpy(dtype=bool),
 
-        return df['Vehicle_Type'].value_counts()
+            loai_xe.str.contains(
+                "motorcycle",
+                regex=False
+            ).to_numpy(dtype=bool),
 
-    def theo_nhom_tuoi(self, df):
-        """Phân tích loại xe kết hợp nhóm tuổi xe."""
+            loai_xe.eq(
+                "pedal cycle"
+            ).to_numpy(dtype=bool),
 
-        df = df.copy()
+            loai_xe.str.contains(
+                r"bus|coach"
+            ).to_numpy(dtype=bool),
 
-        df = PhanTichTheoNhomTuoi().tao_nhom_tuoi(df)
+            loai_xe.str.contains(
+                r"goods|van"
+            ).to_numpy(dtype=bool),
+
+            loai_xe.str.contains(
+                "taxi",
+                regex=False
+            ).to_numpy(dtype=bool)
+        ]
+
+        nhan = [
+            "O to",
+            "Xe may",
+            "Xe dap",
+            "Xe buyt",
+            "Xe tai va xe van",
+            "Taxi"
+        ]
+
+        ket_qua["nhom_phuong_tien"] = np.select(
+            dieu_kien,
+            nhan,
+            default="Khac/Khong ro"
+        )
+
+        return ket_qua
+
+    def phan_tich(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Tinh ty le KSI theo nhom phuong tien."""
+
+        du_lieu = self.chuan_hoa_loai_xe(df)
 
         return tong_hop(
-            df,
-            ['Vehicle_Type', 'Nhom_Tuoi_Xe']
+            du_lieu,
+            ["nhom_phuong_tien"]
+        )
+
+    def tan_suat(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Thong ke so luot phuong tien theo nhom."""
+
+        du_lieu = self.chuan_hoa_loai_xe(df)
+
+        if {
+            "Accident_Index",
+            "Vehicle_Reference"
+        }.issubset(du_lieu.columns):
+
+            du_lieu = du_lieu.drop_duplicates(
+                subset=[
+                    "Accident_Index",
+                    "Vehicle_Reference"
+                ]
+            )
+
+        bang = (
+            du_lieu.groupby(
+                "nhom_phuong_tien",
+                dropna=False
+            )
+            .size()
+            .reset_index(
+                name="so_luot_phuong_tien"
+            )
+        )
+
+        tong = bang["so_luot_phuong_tien"].sum()
+
+        bang["ty_le_phuong_tien_pct"] = (
+            bang["so_luot_phuong_tien"]
+            / tong * 100
+        ).round(4)
+
+        return bang
+
+    def theo_tuoi_xe(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich ket hop loai xe va nhom tuoi xe."""
+
+        du_lieu = self.chuan_hoa_loai_xe(df)
+
+        du_lieu = (
+            PhanTichTheoNhomTuoi
+            .tao_nhom_tuoi(du_lieu)
+        )
+
+        return tong_hop(
+            du_lieu,
+            [
+                "nhom_phuong_tien",
+                "nhom_tuoi_xe"
+            ]
         )
 
 class BoPhanTichTaiNan:
