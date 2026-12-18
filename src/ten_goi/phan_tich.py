@@ -431,47 +431,158 @@ class PhanTichTyLeNghiemTrong:
         ]
 
 class PhanTichTheoThoiGian:
-    """Phân tích sự thay đổi tai nạn theo thời gian."""
+    """Phan tich tai nan theo ngay, nam va khung gio."""
 
-    def theo_ngay_trong_tuan(self, df):
-        """Phân tích theo ngày trong tuần."""
+    @staticmethod
+    def chuan_hoa_khung_gio(
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Chia thoi gian thanh cac khung gio phan tich."""
 
-        return tong_hop(df, 'Day_of_Week')
+        if df.empty:
+            raise DuLieuRongError(
+                "Du lieu tai nan rong."
+            )
 
-    def theo_nam(self, df):
-        """Phân tích theo năm."""
+        ket_qua = df.copy()
 
-        df = df.copy()
+        if "Hour" in ket_qua.columns:
+            gio = pd.to_numeric(
+                ket_qua["Hour"],
+                errors="coerce"
+            )
 
-        df['Year'] = pd.to_datetime(
-            df['Date'], errors='coerce'
-        ).dt.year
+        elif "Time" in ket_qua.columns:
+            gio = pd.to_datetime(
+                ket_qua["Time"],
+                format="%H:%M",
+                errors="coerce"
+            ).dt.hour
 
-        df = df[df['Year'].between(2005, 2017)]
+        else:
+            raise ThieuCotError(
+                "Thieu cot Hour hoac Time."
+            )
 
-        return tong_hop(df, 'Year')
-
-    def theo_thoi_diem(self, df):
-        """Phân tích theo thời điểm trong ngày."""
-
-        df = df.copy()
-
-        gio = pd.to_datetime(
-            df['Time'], format='%H:%M', errors='coerce'
-        ).dt.hour
-
-        df['Thoi_Diem'] = pd.cut(
-            gio,
-            bins=[-1, 5, 11, 17, 23],
-            labels=[
-                'Dem (00-05)',
-                'Sang (06-11)',
-                'Chieu (12-17)',
-                'Toi (18-23)'
-            ]
+        gio = gio.where(
+            gio.between(0, 23) & (gio % 1 == 0)
         )
 
-        return tong_hop(df, 'Thoi_Diem')
+        ket_qua["gio"] = gio.astype("Int64")
+
+        mang_gio = gio.to_numpy(
+            dtype=float,
+            na_value=np.nan
+        )
+
+        dieu_kien = [
+            (mang_gio >= 0) & (mang_gio <= 5),
+            (mang_gio >= 6) & (mang_gio <= 9),
+            (mang_gio >= 10) & (mang_gio <= 15),
+            (mang_gio >= 16) & (mang_gio <= 19),
+            (mang_gio >= 20) & (mang_gio <= 23)
+        ]
+
+        nhan = [
+            "Dem",
+            "Cao diem sang",
+            "Giua ngay",
+            "Cao diem chieu",
+            "Toi"
+        ]
+
+        ket_qua["khung_gio"] = np.select(
+            dieu_kien,
+            nhan,
+            default="Khong ro"
+        )
+
+        return ket_qua
+
+    def theo_ngay(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich tai nan theo ngay trong tuan."""
+
+        return tong_hop(
+            df,
+            ["Day_of_Week"]
+        )
+
+    def theo_nam(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich xu huong tai nan theo nam."""
+
+        ket_qua = df.copy()
+
+        if "Year" not in ket_qua.columns:
+
+            if "Date" not in ket_qua.columns:
+                raise ThieuCotError(
+                    "Thieu cot Year hoac Date."
+                )
+
+            ket_qua["Year"] = pd.to_datetime(
+                ket_qua["Date"],
+                format="mixed",
+                dayfirst=True,
+                errors="coerce"
+            ).dt.year
+
+        ket_qua["Year"] = pd.to_numeric(
+            ket_qua["Year"],
+            errors="coerce"
+        )
+
+        ket_qua = ket_qua[
+            ket_qua["Year"].between(2005, 2016)
+        ].copy()
+
+        ket_qua["Year"] = (
+            ket_qua["Year"].astype("int64")
+        )
+
+        return tong_hop(
+            ket_qua,
+            ["Year"]
+        ).sort_values("Year").reset_index(drop=True)
+
+    def theo_khung_gio(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Tinh ty le KSI theo tung khung gio."""
+
+        du_lieu = self.chuan_hoa_khung_gio(df)
+
+        return tong_hop(
+            du_lieu,
+            ["khung_gio"]
+        )
+
+    def theo_loai_duong_va_khung_gio(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich ket hop loai duong va khung gio."""
+
+        du_lieu = self.chuan_hoa_khung_gio(df)
+
+        du_lieu = (
+            PhanTichTheoLoaiDuong
+            .chuan_hoa_loai_duong(du_lieu)
+        )
+
+        return tong_hop(
+            du_lieu,
+            [
+                "nhom_loai_duong",
+                "khung_gio"
+            ]
+        )
 
 
 class PhanTichMoiTruong:
