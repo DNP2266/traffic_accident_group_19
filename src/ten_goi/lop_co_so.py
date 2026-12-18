@@ -56,3 +56,21 @@ class BoNapDuLieu(ABC):
         Ngoai le:
             LoiNapDuLieuError: Khi khong the doc du lieu tu nguon.
         """
+
+
+class XuLyDuLieu(ABC):
+    """Lop co so cho cac thao tac xu ly du lieu."""
+
+    @abstractmethod
+    def thuc_hien(self) -> Any:
+        """Thuc hien thao tac xu ly du lieu."""
+        pass
+
+
+class PhanTichDuLieu(XuLyDuLieu):
+    """Lop co so cho cac thao tac phan tich du lieu."""
+
+    @abstractmethod
+    def phan_tich(self, du_lieu: Any) -> Any:
+        """Phan tich du lieu dau vao."""
+        pass
