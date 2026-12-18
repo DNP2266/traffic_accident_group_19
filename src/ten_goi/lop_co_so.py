@@ -1,95 +1,115 @@
-"""Cac lop co so, giao dien va ngoai le dung chung cho goi du lieu."""
+"""
+Cac lop co so, giao dien va ngoai le dung chung cho goi du lieu.
+"""
 
 from abc import ABC, abstractmethod
+from pathlib import Path
+
+import pandas as pd
+
+
 
 
 class LoiDuAnError(Exception):
-    """Ngoai le co so cho cac loi nghiep vu cua du an."""
+    """Ngoai le co so cua du an."""
 
 
 class TepKhongTonTaiError(LoiDuAnError):
-    """Duong dan hoac tep du lieu khong ton tai."""
+    """Tep du lieu khong ton tai."""
 
 
 class DuLieuRongError(LoiDuAnError):
-    """Bang du lieu khong co ban ghi hoac khong co du lieu de xu ly."""
+    """Du lieu khong co ban ghi."""
 
 
 class LoiNapDuLieuError(LoiDuAnError):
-    """Khong the nap du lieu tu nguon hoac dinh dang khong ho tro."""
+    """Loi trong qua trinh nap du lieu."""
 
 
 class ThieuCotError(LoiDuAnError):
-    """Bang du lieu thieu mot hoac nhieu cot bat buoc."""
+    """Du lieu thieu cot bat buoc."""
 
 
 class GiaTriThieuToanBoError(LoiDuAnError):
-    """Mot cot bat buoc chi chua gia tri thieu."""
+    """Cot chi chua gia tri thieu."""
 
 
 class LoiLamSachError(LoiDuAnError):
-    """Co loi khi lam sach hoac chuan hoa du lieu."""
+    """Loi trong qua trinh lam sach."""
 
 
 class LoiPhanTichError(LoiDuAnError):
-    """Tham so hoac du lieu khong hop le trong giai doan phan tich."""
+    """Loi trong qua trinh phan tich."""
+
+
 
 
 class BoNapDuLieu(ABC):
-    """Giao dien co so cho cac lop doc mot dinh dang du lieu."""
+    """Lop co so cho cac bo nap du lieu."""
+
+    def __init__(self, duong_dan: str | Path):
+        self._duong_dan = Path(duong_dan)
+
+        if not self._duong_dan.is_file():
+            raise TepKhongTonTaiError(
+                f"Khong tim thay tep: {self._duong_dan}"
+            )
+
+    @property
+    def duong_dan(self) -> Path:
+        return self._duong_dan
+
+    @staticmethod
+    def ho_tro(duong_dan: str | Path) -> bool:
+        return Path(duong_dan).is_file()
 
     @abstractmethod
-    def doc(self):
-        """Doc du lieu va tra ve DataFrame."""
+    def nap(self) -> pd.DataFrame:
+        """Nap du lieu tu nguon cu the."""
         pass
+
+    def __call__(self) -> pd.DataFrame:
+        return self.nap()
+
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}({self._duong_dan})"
+
 
 
 class BuocLamSach(ABC):
-    """Giao dien co so cho tung buoc trong pipeline lam sach."""
 
     @property
     @abstractmethod
-    def ten_buoc(self):
-        """Tra ve ten dinh danh cua buoc lam sach."""
+    def ten_buoc(self) -> str:
         pass
 
     @abstractmethod
-    def ap_dung(self, du_lieu):
-        """Ap dung buoc lam sach va tra ve du lieu da xu ly."""
+    def ap_dung(self, du_lieu: pd.DataFrame) -> pd.DataFrame:
         pass
 
 
 class XuLyDuLieu(ABC):
-    """Lớp cơ sở cho các thao tác xử lý dữ liệu."""
 
     @abstractmethod
-    def thuc_hien(self):
-        """Thực hiện thao tác xử lý dữ liệu."""
-        pass
-
-
-class DocDuLieu(XuLyDuLieu):
-    """Lớp cơ sở cho các thao tác đọc dữ liệu."""
-
-    @abstractmethod
-    def doc(self, duong_dan):
-        """Đọc dữ liệu từ nguồn."""
+    def thuc_hien(self, du_lieu: pd.DataFrame):
         pass
 
 
 class LamSachDuLieu(XuLyDuLieu):
-    """Lớp cơ sở cho các thao tác làm sạch dữ liệu."""
 
     @abstractmethod
-    def lam_sach(self, du_lieu):
-        """Làm sạch dữ liệu đầu vào."""
+    def lam_sach(self, du_lieu: pd.DataFrame):
         pass
+
+    def thuc_hien(self, du_lieu: pd.DataFrame):
+        return self.lam_sach(du_lieu)
 
 
 class PhanTichDuLieu(XuLyDuLieu):
-    """Lớp cơ sở cho các thao tác phân tích dữ liệu."""
 
     @abstractmethod
-    def phan_tich(self, du_lieu):
-        """Phân tích dữ liệu đầu vào."""
+    def phan_tich(self, du_lieu: pd.DataFrame):
         pass
+
+    def thuc_hien(self, du_lieu: pd.DataFrame):
+        return self.phan_tich(du_lieu)
