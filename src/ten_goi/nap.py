@@ -1,91 +1,100 @@
-
-from abc import ABC, abstractmethod
-from pathlib import Path
+"""
+Cac bo nap du lieu tai nan va phuong tien.
+"""
 
 import pandas as pd
 
+from .lop_co_so import (
+    BoNapDuLieu,
+    TepKhongTonTaiError,
+    DuLieuRongError,
+    LoiNapDuLieuError
+)
 
-class LoiNapDuLieu(Exception):
-    """Ngoai le khi co loi trong qua trinh nap du lieu."""
-
-
-class BoNapDuLieu(ABC):
-    """Lop co so cho cac bo nap du lieu."""
-
-    def __init__(self, duong_dan: str | Path):
-        self._duong_dan = Path(duong_dan)
-
-        if not self._duong_dan.is_file():
-            raise LoiNapDuLieu(
-                f"Khong tim thay tep: {self._duong_dan}"
-            )
-
-    @property
-    def duong_dan(self) -> Path:
-        """Duong dan den tep du lieu."""
-        return self._duong_dan
-
-    @staticmethod
-    def ho_tro(duong_dan: str | Path) -> bool:
-        """Kiem tra tep co ton tai hay khong."""
-        return Path(duong_dan).is_file()
-
-    @abstractmethod
-    def nap(self) -> pd.DataFrame:
-        """Nap du lieu tu nguon cu the."""
-        ...
-
-    def __call__(self) -> pd.DataFrame:
-        """Cho phep goi doi tuong nhu mot ham."""
-        return self.nap()
-
-    def __repr__(self) -> str:
-        return f"{self.__class__.__name__}({self._duong_dan})"
+from .cau_hinh import CauHinhDuAn
 
 
 class NapCSV(BoNapDuLieu):
     """Doc du lieu tu tep CSV."""
 
-    def nap(self) -> pd.DataFrame:
-        try:
-            return pd.read_csv(
-                self.duong_dan,
-                encoding="latin1",
-                low_memory=False
-            )
-        except Exception as e:
-            raise LoiNapDuLieu(
-                f"Loi doc tep CSV {self.duong_dan}: {e}"
-            ) from e
-
-
-class NapExcel(BoNapDuLieu):
-    """Doc du lieu tu tep Excel."""
+    def __init__(self, duong_dan, ma_hoa=None):
+        super().__init__(duong_dan)
+        self._ma_hoa = ma_hoa or ["utf-8-sig", "latin1"]
 
     def nap(self) -> pd.DataFrame:
-        try:
-            return pd.read_excel(self.duong_dan)
-        except Exception as e:
-            raise LoiNapDuLieu(
-                f"Loi doc tep Excel {self.duong_dan}: {e}"
-            ) from e
+        loi_cuoi = None
 
+        for encoding in self._ma_hoa:
+            try:
+                df = pd.read_csv(
+                    self.duong_dan,
+                    encoding=encoding,
+                    low_memory=False
+                )
 
-def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
-    """Nap du lieu tu tep CSV hoac Excel."""
+                if df.empty:
+                    raise DuLieuRongError(
+                        f"Tep khong co du lieu: {self.duong_dan}"
+                    )
 
-    duong_dan = Path(duong_dan)
-    dinh_dang = duong_dan.suffix.lower()
+                return df
 
-    if dinh_dang == ".csv":
-        bo_nap = NapCSV(duong_dan)
+            except UnicodeDecodeError as e:
+                loi_cuoi = e
+                continue
 
-    elif dinh_dang in [".xlsx", ".xls"]:
-        bo_nap = NapExcel(duong_dan)
+            except DuLieuRongError:
+                raise
 
-    else:
-        raise LoiNapDuLieu(
-            f"Dinh dang tep khong duoc ho tro: {dinh_dang}"
+            except Exception as e:
+                raise LoiNapDuLieuError(
+                    f"Loi doc CSV {self.duong_dan}: {e}"
+                ) from e
+
+        raise LoiNapDuLieuError(
+            f"Khong the doc tep {self.duong_dan} "
+            f"voi cac encoding {self._ma_hoa}. "
+            f"Loi cuoi: {loi_cuoi}"
         )
 
-    return bo_nap()
+
+
+class NapTaiNanCsv(NapCSV):
+    """Nap du lieu tai nan giao thong."""
+
+    def __init__(self, cau_hinh):
+        duong_dan = cau_hinh.du_lieu_tho_tai_nan
+        ma_hoa = cau_hinh.ma_hoa_thu_tu
+
+        super().__init__(duong_dan, ma_hoa)
+
+
+
+class NapPhuongTienCsv(NapCSV):
+    """Nap du lieu phuong tien giao thong."""
+
+    def __init__(self, cau_hinh):
+        duong_dan = cau_hinh.du_lieu_tho_phuong_tien
+        ma_hoa = cau_hinh.ma_hoa_thu_tu
+
+        super().__init__(duong_dan, ma_hoa)
+
+
+
+
+def nap_du_lieu() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Tu dong nap du lieu tai nan va phuong tien.
+
+    Returns:
+        df_tai_nan: Du lieu tai nan.
+        df_phuong_tien: Du lieu phuong tien.
+    """
+
+    cau_hinh = CauHinhDuAn()
+
+    df_tai_nan = NapTaiNanCsv(cau_hinh).nap()
+
+    df_phuong_tien = NapPhuongTienCsv(cau_hinh).nap()
+
+    return df_tai_nan, df_phuong_tien
