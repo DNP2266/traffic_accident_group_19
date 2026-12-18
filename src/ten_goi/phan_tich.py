@@ -586,24 +586,143 @@ class PhanTichTheoThoiGian:
 
 
 class PhanTichMoiTruong:
-    """Phân tích tai nạn theo điều kiện môi trường."""
+    """Phan tich tai nan theo dieu kien moi truong."""
 
-    def theo_mat_duong(self, df):
-        """Phân tích theo điều kiện mặt đường."""
+    @staticmethod
+    def chuan_hoa_thoi_tiet(
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Chuan hoa cac nhom dieu kien thoi tiet."""
 
-        return tong_hop(df, 'Road_Surface_Conditions')
+        if df.empty:
+            raise DuLieuRongError(
+                "Du lieu tai nan rong."
+            )
 
-    def theo_thoi_tiet(self, df):
-        """Phân tích theo điều kiện thời tiết."""
+        if "Weather_Conditions" not in df.columns:
+            raise ThieuCotError(
+                "Thieu cot Weather_Conditions."
+            )
 
-        return tong_hop(df, 'Weather_Conditions')
+        ket_qua = df.copy()
 
-    def ket_hop(self, df):
-        """Phân tích kết hợp mặt đường và thời tiết."""
+        thoi_tiet = (
+            ket_qua["Weather_Conditions"]
+            .astype("string")
+            .str.strip()
+            .str.lower()
+            .fillna("unknown")
+        )
+
+        dieu_kien = [
+            thoi_tiet.str.startswith("fine").to_numpy(dtype=bool),
+            thoi_tiet.str.startswith("raining").to_numpy(dtype=bool),
+            thoi_tiet.str.startswith("snowing").to_numpy(dtype=bool),
+            thoi_tiet.eq("fog or mist").to_numpy(dtype=bool),
+            thoi_tiet.isin(["unknown", ""]).to_numpy(dtype=bool)
+        ]
+
+        nhan = [
+            "Troi tot",
+            "Mua",
+            "Tuyet",
+            "Suong mu",
+            "Khong ro"
+        ]
+
+        ket_qua["thoi_tiet_chuan"] = np.select(
+            dieu_kien,
+            nhan,
+            default="Khac"
+        )
+
+        return ket_qua
+
+    @staticmethod
+    def chuan_hoa_mat_duong(
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Chuan hoa dieu kien be mat duong."""
+
+        if df.empty:
+            raise DuLieuRongError(
+                "Du lieu tai nan rong."
+            )
+
+        if "Road_Surface_Conditions" not in df.columns:
+            raise ThieuCotError(
+                "Thieu cot Road_Surface_Conditions."
+            )
+
+        ket_qua = df.copy()
+
+        mat_duong = (
+            ket_qua["Road_Surface_Conditions"]
+            .astype("string")
+            .str.strip()
+            .fillna("Unknown")
+        )
+
+        danh_muc = [
+            "Dry",
+            "Wet or damp",
+            "Frost or ice",
+            "Snow",
+            "Flood over 3cm. deep",
+            "Unknown"
+        ]
+
+        ket_qua["Road_Surface_Conditions"] = (
+            mat_duong.where(
+                mat_duong.isin(danh_muc),
+                "Unknown"
+            )
+        )
+
+        return ket_qua
+
+    def theo_mat_duong(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Tinh ty le KSI theo dieu kien mat duong."""
+
+        du_lieu = self.chuan_hoa_mat_duong(df)
 
         return tong_hop(
-            df,
-            ['Road_Surface_Conditions', 'Weather_Conditions']
+            du_lieu,
+            ["Road_Surface_Conditions"]
+        )
+
+    def theo_thoi_tiet(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Tinh ty le KSI theo dieu kien thoi tiet."""
+
+        du_lieu = self.chuan_hoa_thoi_tiet(df)
+
+        return tong_hop(
+            du_lieu,
+            ["thoi_tiet_chuan"]
+        )
+
+    def ket_hop(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich ket hop thoi tiet va mat duong."""
+
+        du_lieu = self.chuan_hoa_thoi_tiet(df)
+
+        du_lieu = self.chuan_hoa_mat_duong(du_lieu)
+
+        return tong_hop(
+            du_lieu,
+            [
+                "thoi_tiet_chuan",
+                "Road_Surface_Conditions"
+            ]
         )
 
 class PhanTichTheoLoaiXe:
