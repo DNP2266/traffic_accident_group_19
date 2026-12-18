@@ -331,85 +331,171 @@ class PhanTichKetHop:
 
 
 def tong_hop(
-    du_lieu: pd.DataFrame,
-    cot_nhom: str | list[str]
+    df: pd.DataFrame,
+    theo: str | list[str]
 ) -> pd.DataFrame:
-    """Tong hop so vu tai nan va ty le nghiem trong theo nhom.
+    """Tong hop cac chi so tai nan theo nhom.
 
     Tham so:
-        du_lieu: Bang du lieu dau vao.
-        cot_nhom: Ten cot hoac danh sach cot phan nhom.
+        df: Bang du lieu tai nan hoac du lieu da ghep.
+        theo: Ten cot hoac danh sach cot phan nhom.
 
     Tra ve:
-        DataFrame chua cac chi tieu thong ke theo nhom.
+        DataFrame chua cac chi so cap vu va cap xe.
 
     Ngoai le:
         DuLieuRongError: Du lieu rong.
         ThieuCotError: Thieu cot bat buoc.
-        LoiPhanTichError: Tham so khong hop le.
+        LoiPhanTichError: Du lieu hoac tham so sai.
+        GiaTriThieuToanBoError: Khong co muc do hop le.
     """
 
-    if not isinstance(du_lieu, pd.DataFrame):
+    if not isinstance(df, pd.DataFrame):
         raise LoiPhanTichError(
             "Du lieu dau vao phai la DataFrame."
         )
 
-    if du_lieu.empty:
-        raise DuLieuRongError("Du lieu phan tich rong.")
+    if df.empty:
+        raise DuLieuRongError(
+            "Du lieu phan tich rong."
+        )
 
-    if isinstance(cot_nhom, str):
-        cot_nhom = [cot_nhom]
+    if isinstance(theo, str):
+        cot_nhom = [theo]
 
-    if not isinstance(cot_nhom, list) or not cot_nhom:
+    elif isinstance(theo, list):
+        cot_nhom = theo.copy()
+
+    else:
         raise LoiPhanTichError(
-            "Danh sach cot nhom khong hop le."
+            "Cot nhom phai la chuoi hoac danh sach."
+        )
+
+    if not cot_nhom:
+        raise LoiPhanTichError(
+            "Danh sach cot nhom rong."
+        )
+
+    if not all(
+        isinstance(cot, str) for cot in cot_nhom
+    ):
+        raise LoiPhanTichError(
+            "Ten cot nhom phai la chuoi."
+        )
+
+    if len(set(cot_nhom)) != len(cot_nhom):
+        raise LoiPhanTichError(
+            "Danh sach cot nhom bi trung."
         )
 
     cot_bat_buoc = [
         "Accident_Index",
-        "Accident_Severity",
-        *cot_nhom
-    ]
+        "Accident_Severity"
+    ] + cot_nhom
 
     cot_thieu = [
         cot for cot in cot_bat_buoc
-        if cot not in du_lieu.columns
+        if cot not in df.columns
     ]
 
     if cot_thieu:
         raise ThieuCotError(
-            f"Thieu cot bat buoc: {cot_thieu}"
+            f"Thieu cot: {cot_thieu}"
         )
 
-    df = du_lieu.copy()
-
-    # Chi su dung cac muc do tai nan hop le.
-    df = df[
+    du_lieu = df.loc[
         df["Accident_Severity"].isin(
             ["Fatal", "Serious", "Slight"]
         )
     ].copy()
 
-    if df.empty:
-        raise DuLieuRongError(
-            "Khong co vu tai nan hop le."
+    if du_lieu.empty:
+        raise GiaTriThieuToanBoError(
+            "Khong co muc do tai nan hop le."
         )
 
-    # Tao bien nhi phan bang NumPy.
-    df["la_nghiem_trong"] = np.where(
-        df["Accident_Severity"].isin(
+    if du_lieu["Accident_Index"].isna().any():
+        raise LoiPhanTichError(
+            "Khoa tai nan co gia tri thieu."
+        )
+
+    du_lieu["la_nghiem_trong"] = np.where(
+        du_lieu["Accident_Severity"].isin(
             ["Fatal", "Serious"]
         ),
         1,
         0
-    ).astype(np.int8)
+    ).astype("int8")
 
-    # Moi vu chi duoc dem mot lan trong cung mot nhom.
-    khoa = list(dict.fromkeys(
-        ["Accident_Index", *cot_nhom]
+    # Kiem tra tinh nhat quan cua muc do tai nan.
+    muc_do = du_lieu[
+        ["Accident_Index", "Accident_Severity"]
+    ].drop_duplicates()
+
+    if muc_do["Accident_Index"].duplicated().any():
+        raise LoiPhanTichError(
+            "Mot tai nan co nhieu muc do khac nhau."
+        )
+
+    # 1. Tong hop cap vu tai nan.
+    khoa_vu = list(dict.fromkeys(
+        ["Accident_Index"] + cot_nhom
     ))
 
-    cap_vu = df.drop_duplicates(subset=khoa)
+    cap_vu = du_lieu.drop_duplicates(
+        subset=khoa_vu
+    ).copy()
+
+    chi_so = {
+        "so_vu": ("Accident_Index", "size"),
+        "so_vu_nghiem_trong": (
+            "la_nghiem_trong",
+            "sum"
+        )
+    }
+
+    # 2. Tong so nguoi thuong vong cap vu.
+    if "Number_of_Casualties" in du_lieu.columns:
+
+        thuong_vong = pd.to_numeric(
+            du_lieu["Number_of_Casualties"],
+            errors="coerce"
+        )
+
+        if (
+            thuong_vong.isna().any()
+            or not np.isfinite(thuong_vong).all()
+            or (thuong_vong < 0).any()
+            or (thuong_vong % 1 != 0).any()
+        ):
+            raise LoiPhanTichError(
+                "So nguoi thuong vong khong hop le."
+            )
+
+        du_lieu["Number_of_Casualties"] = (
+            thuong_vong.astype("int64")
+        )
+
+        kiem_tra = du_lieu[
+            [
+                "Accident_Index",
+                "Number_of_Casualties"
+            ]
+        ].drop_duplicates()
+
+        if kiem_tra["Accident_Index"].duplicated().any():
+            raise LoiPhanTichError(
+                "So nguoi thuong vong khong nhat quan."
+            )
+
+        cap_vu = du_lieu.drop_duplicates(
+            subset=khoa_vu
+        ).copy()
+
+        chi_so["so_nguoi_thuong_vong"] = (
+            "Number_of_Casualties",
+            "sum"
+        )
 
     bang = (
         cap_vu.groupby(
@@ -417,31 +503,60 @@ def tong_hop(
             dropna=False,
             observed=True
         )
-        .agg(
-            so_vu=("Accident_Index", "size"),
-            so_vu_nghiem_trong=(
-                "la_nghiem_trong", "sum"
-            )
-        )
+        .agg(**chi_so)
         .reset_index()
     )
 
-    # Tinh ty le KSI bang NumPy.
-    so_vu = bang["so_vu"].to_numpy(dtype=float)
-
-    so_nghiem_trong = bang[
-        "so_vu_nghiem_trong"
-    ].to_numpy(dtype=float)
-
-    bang["ty_le_vu_nghiem_trong_pct"] = np.round(
+    # 3. Tinh ty le tai nan nghiem trong.
+    bang["ty_le_vu_nghiem_trong_pct"] = (
         np.divide(
-            so_nghiem_trong,
-            so_vu,
-            out=np.zeros_like(so_vu),
-            where=so_vu > 0
-        ) * 100,
-        4
-    )
+            bang["so_vu_nghiem_trong"].to_numpy(
+                dtype=float
+            ),
+            bang["so_vu"].to_numpy(dtype=float)
+        ) * 100
+    ).round(4)
+
+    # 4. Tong hop cap luot phuong tien.
+    if "Vehicle_Reference" in du_lieu.columns:
+
+        khoa_xe = list(dict.fromkeys(
+            [
+                "Accident_Index",
+                "Vehicle_Reference"
+            ] + cot_nhom
+        ))
+
+        cap_xe = du_lieu.dropna(
+            subset=["Vehicle_Reference"]
+        ).drop_duplicates(
+            subset=khoa_xe
+        )
+
+        bang_xe = (
+            cap_xe.groupby(
+                cot_nhom,
+                dropna=False,
+                observed=True
+            )
+            .size()
+            .reset_index(
+                name="so_luot_phuong_tien"
+            )
+        )
+
+        bang = bang.merge(
+            bang_xe,
+            on=cot_nhom,
+            how="left",
+            validate="one_to_one"
+        )
+
+        bang["so_luot_phuong_tien"] = (
+            bang["so_luot_phuong_tien"]
+            .fillna(0)
+            .astype("int64")
+        )
 
     return bang
 
