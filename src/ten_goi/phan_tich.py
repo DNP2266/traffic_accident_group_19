@@ -338,17 +338,79 @@ class PhanTichTheoNhomTuoi:
 
 
 class PhanTichTheoLoaiDuong:
-    """Phân tích tai nạn theo loại đường."""
+    """Phan tich tai nan theo loai duong va khu vuc."""
 
-    def theo_loai_duong(self, df):
-        """Thống kê tai nạn theo loại đường."""
+    @staticmethod
+    def chuan_hoa_loai_duong(
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Chuan hoa cot loai duong."""
 
-        return tong_hop(df, 'Road_Type')
+        if df.empty:
+            raise DuLieuRongError(
+                "Du lieu tai nan rong."
+            )
 
-    def theo_khu_vuc(self, df):
-        """So sánh tai nạn giữa thành thị và nông thôn."""
+        if "Road_Type" not in df.columns:
+            raise ThieuCotError(
+                "Thieu cot Road_Type."
+            )
 
-        return tong_hop(df, 'Urban_or_Rural_Area')
+        ket_qua = df.copy()
+
+        loai_duong = (
+            ket_qua["Road_Type"]
+            .astype("string")
+            .str.strip()
+            .fillna("Unknown")
+        )
+
+        danh_muc = [
+            "Single carriageway",
+            "Dual carriageway",
+            "Roundabout",
+            "One way street",
+            "Slip road",
+            "Unknown"
+        ]
+
+        ket_qua["nhom_loai_duong"] = (
+            loai_duong.where(
+                loai_duong.isin(danh_muc),
+                "Unknown"
+            )
+        )
+
+        return ket_qua
+
+    def phan_tich(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Tinh ty le KSI theo tung loai duong."""
+
+        du_lieu = self.chuan_hoa_loai_duong(df)
+
+        return tong_hop(
+            du_lieu,
+            ["nhom_loai_duong"]
+        )
+
+    def theo_khu_vuc(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich theo khu vuc thanh thi va nong thon."""
+
+        if "Urban_or_Rural_Area" not in df.columns:
+            raise ThieuCotError(
+                "Thieu cot Urban_or_Rural_Area."
+            )
+
+        return tong_hop(
+            df,
+            ["Urban_or_Rural_Area"]
+        )
 
 
 class PhanTichTyLeNghiemTrong:
