@@ -358,151 +358,77 @@ Các quyết định làm sạch dữ liệu chi tiết và số liệu thống 
 
 ## Ket qua chinh
 
-Các kết quả dưới đây được kiểm chứng bằng mô-đun `phan_tich.py` trên dữ liệu ghép giai đoạn 2005–2016. Kết quả sẽ được đối chiếu với `ket_qua/tom_tat.json` sau khi tích hợp toàn bộ chương trình.
+Ket qua tren mau ghep 2005–2016, dong bo quy tac phan nhom TV4. KSI la ty le vu Fatal/Serious, khong phai nguy co tai nan tren luu luong giao thong. Khong suy dien quan he nhan qua.
 
-### Thống kê tổng quan
+```json
+{
+  "pham_vi_nam_du_lieu_ghep": "2005-2016",
+  "so_vu_hop_le": 1389639,
+  "so_luot_phuong_tien": 2058281,
+  "so_vu_nghiem_trong": 205352,
+  "tong_thuong_vong_cap_vu": 1916434,
+  "ty_le_vu_nghiem_trong_pct": 14.7774,
+  "nguong_mau_toi_thieu": 30,
+  "nhom_tuoi_xe_cao_nhat": {
+    "nhom_tuoi_xe": "Tren 15 nam",
+    "so_vu": 70763,
+    "so_vu_nghiem_trong": 13717,
+    "ty_le_vu_nghiem_trong_pct": 19.3844
+  },
+  "nhom_tuoi_xe_thap_nhat": {
+    "nhom_tuoi_xe": "8-11 nam",
+    "so_vu": 404555,
+    "so_vu_nghiem_trong": 55095,
+    "ty_le_vu_nghiem_trong_pct": 13.6187
+  },
+  "loai_duong_cao_nhat": {
+    "nhom_loai_duong": "Đường 1 làn/chiều",
+    "so_vu": 1026209,
+    "so_vu_nghiem_trong": 161202,
+    "ty_le_vu_nghiem_trong_pct": 15.7085
+  },
+  "loai_duong_thap_nhat": {
+    "nhom_loai_duong": "Vòng xuyến",
+    "so_vu": 96312,
+    "so_vu_nghiem_trong": 8862,
+    "ty_le_vu_nghiem_trong_pct": 9.2013
+  },
+  "to_hop_cao_nhat": {
+    "nhom_tuoi_xe": "Tren 15 nam",
+    "nhom_loai_duong": "Đường 1 làn/chiều",
+    "so_vu": 54957,
+    "so_vu_nghiem_trong": 11181,
+    "ty_le_vu_nghiem_trong_pct": 20.345
+  },
+  "khung_gio_cao_nhat": {
+    "khung_gio": "Đêm (00–05h)",
+    "so_vu": 69723,
+    "so_vu_nghiem_trong": 15604,
+    "ty_le_vu_nghiem_trong_pct": 22.38
+  },
+  "thoi_tiet_cao_nhat": {
+    "thoi_tiet_chuan": "Sương mù",
+    "so_vu": 7493,
+    "so_vu_nghiem_trong": 1263,
+    "ty_le_vu_nghiem_trong_pct": 16.8557
+  },
+  "nhom_phuong_tien_cao_nhat": {
+    "nhom_phuong_tien": "Xe máy",
+    "so_vu": 170824,
+    "so_vu_nghiem_trong": 48791,
+    "ty_le_vu_nghiem_trong_pct": 28.5621
+  }
+}
+```
 
-| Chỉ tiêu | Kết quả |
-|---|---:|
-| Phạm vi dữ liệu ghép | 2005–2016 |
-| Số vụ tai nạn hợp lệ | 1.389.639 |
-| Số lượt phương tiện | 2.058.281 |
-| Số vụ tử vong | 18.221 |
-| Số vụ nghiêm trọng | 187.131 |
-| Số vụ nhẹ | 1.184.287 |
-| Tổng số vụ thuộc nhóm Fatal hoặc Serious | 205.352 |
-| Tổng số người thương vong | 1.916.434 |
-| Tỷ lệ KSI chung | 14,7774% |
-| Ngưỡng mẫu tối thiểu khi xếp hạng | 30 vụ |
+Da doi chieu 5 bang voi TV4; H2 doi chieu 3 loai duong pho bien, H1 chi hien thi o du nguong TV4. Cac nhom thieu duoc loai khoi bang theo nhom, khong loai khoi tong so vu.
 
-### 7.1. Mức độ nghiêm trọng của tai nạn và các yếu tố thời gian
+- `b1_to_hop_tuoi_xe_va_loai_duong.csv`: 25 dong.
+- `b2_theo_loai_duong_va_khung_gio.csv`: 20 dong.
+- `b3_theo_nhom_phuong_tien.csv`: 7 dong.
+- `b4_theo_dieu_kien_moi_truong.csv`: 5 dong.
+- `b5_xu_huong_theo_nam.csv`: 12 dong.
 
-| Chỉ tiêu | Kết quả |
-|---|---:|
-| KSI năm 2005 | 13,7252% |
-| KSI năm 2016 | 17,1417% |
-| Số vụ trong khung giờ đêm | 69.723 |
-| Số vụ nghiêm trọng hoặc tử vong trong khung giờ đêm | 15.604 |
-| KSI khung giờ đêm | 22,3800% |
-
-**Kết luận chính:** Khung giờ đêm (00:00–05:59) ghi nhận tỷ lệ KSI cao nhất trong các khung giờ xác định, cao hơn tỷ lệ chung 7,6026 điểm phần trăm.
-
-Tổ hợp đường đôi (`Dual carriageway`) và khung giờ đêm ghi nhận tỷ lệ KSI đạt 24,2509%, với 13.517 vụ tai nạn.
-
-Tỷ lệ KSI biến động qua các năm, từ 13,7252% vào năm 2005 đến 17,1417% vào năm 2016. Kết quả không cho thấy tỷ lệ này tăng liên tục trong mọi năm.
-
-### 7.2. Phân tích theo loại đường
-
-| Loại đường | Số vụ | Số vụ KSI | Tỷ lệ KSI |
-|---|---:|---:|---:|
-| Single carriageway | 1.026.209 | 161.202 | 15,7085% |
-| Roundabout | 96.312 | 8.862 | 9,2013% |
-
-**Kết luận chính:** Đường một phần xe chạy, không có dải phân cách giữa hai chiều (`Single carriageway`), ghi nhận tỷ lệ KSI cao nhất trong các loại đường xác định đủ ngưỡng mẫu.
-
-Vòng xuyến (`Roundabout`) ghi nhận tỷ lệ thấp nhất. Chênh lệch giữa hai loại đường là 6,5072 điểm phần trăm.
-
-### 7.3. Đặc điểm phương tiện
-
-#### Phân tích theo nhóm phương tiện
-
-| Nhóm phương tiện | Số lượt phương tiện | Tỷ lệ KSI |
-|---|---:|---:|
-| Xe máy | 173.099 | 28,5685% |
-| Khác/Không rõ | 19.406 | 18,8383% |
-| Xe đạp | 38.876 | 18,6514% |
-| Xe tải và xe van | 180.066 | 16,0142% |
-| Ô tô | 1.528.539 | 13,2449% |
-| Xe buýt | 74.514 | 13,0475% |
-| Taxi | 43.781 | 12,9484% |
-
-**Kết luận chính:** Xe máy ghi nhận tỷ lệ KSI cao nhất trong các nhóm phương tiện xác định, đạt 28,5685%, cao hơn tỷ lệ chung 13,7911 điểm phần trăm.
-
-Ô tô là nhóm có số lượt phương tiện liên quan đến tai nạn lớn nhất trong dữ liệu ghép.
-
-#### Phân tích theo nhóm tuổi xe
-
-| Nhóm tuổi xe | Số vụ liên quan | Số vụ KSI | Tỷ lệ KSI |
-|---|---:|---:|---:|
-| Trên 12 năm | 211.021 | 34.114 | 16,1662% |
-| 8–12 năm | 472.592 | 64.858 | 13,7239% |
-
-Trong các nhóm tuổi xe xác định, nhóm trên 12 năm có tỷ lệ KSI cao nhất và nhóm 8–12 năm có tỷ lệ thấp nhất.
-
-Các tỷ lệ trên được tính theo số vụ tai nạn duy nhất trong từng nhóm, không phải theo số lượt phương tiện.
-
-### 7.4. Điều kiện môi trường
-
-| Điều kiện thời tiết | Số vụ | Tỷ lệ KSI |
-|---|---:|---:|
-| Sương mù | 7.493 | 16,8557% |
-| Trời tốt | 1.134.564 | 15,2301% |
-| Mưa | 181.924 | 13,3056% |
-| Khác | 28.685 | 11,9993% |
-| Tuyết | 11.151 | 10,6089% |
-| Không rõ | 25.822 | 9,5384% |
-
-**Kết luận chính:** Sương mù ghi nhận tỷ lệ KSI cao nhất trong các nhóm thời tiết xác định, đạt 16,8557%, cao hơn tỷ lệ chung 2,0783 điểm phần trăm.
-
-Kết quả phản ánh sự khác biệt về mức độ nghiêm trọng giữa các nhóm thời tiết trong dữ liệu quan sát, không chứng minh thời tiết là nguyên nhân trực tiếp gây ra tai nạn nghiêm trọng.
-
-### 7.5. Phân tích kết hợp
-
-Phân tích kết hợp sử dụng hai yếu tố là nhóm tuổi xe và loại đường để xác định các tổ hợp có tỷ lệ KSI khác nhau.
-
-| Tổ hợp | Số vụ liên quan | Số vụ KSI | Tỷ lệ KSI |
-|---|---:|---:|---:|
-| Xe trên 12 năm × Single carriageway | 161.528 | 27.653 | 17,1196% |
-| Xe 8–12 năm × Roundabout | 31.885 | 2.498 | 7,8344% |
-
-**Kết luận trọng tâm:** Trong các tổ hợp xác định đủ ngưỡng mẫu, nhóm xe trên 12 năm kết hợp với loại đường `Single carriageway` ghi nhận tỷ lệ KSI cao nhất, đạt 17,1196%.
-
-Tỷ lệ này cao hơn tỷ lệ KSI chung 2,3422 điểm phần trăm.
-
-Kết quả cho thấy mức độ nghiêm trọng của tai nạn khác nhau giữa các tổ hợp tuổi xe và loại đường. Tuy nhiên, không thể kết luận tuổi xe hoặc loại đường là nguyên nhân trực tiếp làm tăng mức độ nghiêm trọng.
-
-### Các bảng kết quả phân tích
-
-Mô-đun `phan_tich.py` tạo ra 5 bảng CSV trong thư mục `ket_qua/bang/`.
-
-| Tên file | Nội dung | Số dòng |
-|---|---|---:|
-| `b1_to_hop_tuoi_xe_va_loai_duong.csv` | Phân tích kết hợp tuổi xe và loại đường | 30 |
-| `b2_theo_loai_duong_va_khung_gio.csv` | Phân tích loại đường và khung giờ | 35 |
-| `b3_theo_nhom_phuong_tien.csv` | Phân tích nhóm phương tiện | 7 |
-| `b4_theo_dieu_kien_moi_truong.csv` | Phân tích điều kiện thời tiết | 6 |
-| `b5_xu_huong_theo_nam.csv` | Phân tích xu hướng theo năm | 12 |
-| **Tổng cộng** | | **90** |
-
-Cả 5 bảng CSV đã được xuất, đọc lại và đối chiếu với các bảng dữ liệu trong bộ nhớ bằng Pandas.
-
-Hàm trả lời câu hỏi nghiên cứu trả về một dictionary gồm 15 khóa kết quả, đã được kiểm tra khả năng chuyển đổi sang JSON hợp lệ.
-
-### Kiểm chứng kết quả phân tích
-
-- Kiểm thử độc lập 14/14 trường hợp bằng `assert`.
-- Kiểm tra dữ liệu đầu vào và kiểu dữ liệu.
-- Kiểm tra tính duy nhất của khóa tai nạn và khóa phương tiện.
-- Kiểm tra tính nhất quán của các chỉ số cấp vụ.
-- Kiểm tra tỷ lệ KSI nằm trong khoảng từ 0% đến 100%.
-- Kiểm tra ngưỡng mẫu tối thiểu khi xếp hạng.
-- Kiểm tra 5 bảng CSV và khả năng chuyển đổi kết quả sang JSON.
-
-Các kiểm thử độc lập của mô-đun phân tích đã thành công. Kiểm thử tích hợp toàn tuyến sẽ được thực hiện sau khi đồng bộ các mô-đun của nhóm.
-
-### Các biểu đồ trực quan hóa chính
-
-Dự án tạo ra 5 biểu đồ PNG (≥ 150 dpi) trong `ket_qua/hinh/` nhằm hỗ trợ trình bày và làm rõ những kết quả phân tích:
-
-1. `h1_to_hop_tuoi_xe_va_loai_duong.png`: Bản đồ nhiệt tỷ lệ KSI theo tổ hợp nhóm tuổi xe × loại đường.
-2. `h2_loai_duong_va_khung_gio.png`: Tỷ lệ KSI theo 3 loại đường phổ biến và 4 khung giờ trong ngày.
-3. `h3_nhom_phuong_tien.png`: So sánh tỷ lệ KSI giữa các nhóm phương tiện kèm đường trung bình chung.
-4. `h4_dieu_kien_moi_truong.png`: So sánh tỷ lệ KSI theo các điều kiện thời tiết.
-5. `h5_xu_huong_theo_nam.png`: Xu hướng số vụ khớp và tỷ lệ KSI qua các năm 2005–2016.
-
-Tất cả các kết quả định lượng trong phần này phải thống nhất với file `ket_qua/tom_tat.json`, báo cáo cuối kỳ và bài thuyết trình.
-
----
 
 ## Moi truong
 

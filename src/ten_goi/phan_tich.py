@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 import numpy as np
+from .bieu_do import (BangSoLieuBieuDo, THU_TU_TUOI_XE, THU_TU_KHUNG_GIO, BANG_LOAI_DUONG)
 
 from .lop_co_so import (
     DuLieuRongError,
@@ -565,48 +566,14 @@ class PhanTichTheoNhomTuoi:
     """Phan tich tai nan theo nhom tuoi phuong tien."""
 
     @staticmethod
-    def tao_nhom_tuoi(
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Chuan hoa tuoi xe thanh cac nhom phan tich."""
-
+    def tao_nhom_tuoi(df: pd.DataFrame) -> pd.DataFrame:
+        """Chuan hoa theo quy tac bieu do TV4."""
         if df.empty:
-            raise DuLieuRongError(
-                "Du lieu phuong tien rong."
-            )
-
-        if "Age_of_Vehicle" not in df.columns:
-            raise ThieuCotError(
-                "Thieu cot Age_of_Vehicle."
-            )
-
+            raise DuLieuRongError("Du lieu rong.")
+        if "Age_of_Vehicle" not in df:
+            raise ThieuCotError("Thieu cot Age_of_Vehicle.")
         ket_qua = df.copy()
-
-        tuoi = pd.to_numeric(
-            ket_qua["Age_of_Vehicle"],
-            errors="coerce"
-        )
-
-        tuoi = tuoi.where(
-            (tuoi >= 0) & np.isfinite(tuoi)
-        )
-
-        nhom = pd.cut(
-            tuoi,
-            bins=[-1, 3, 7, 12, np.inf],
-            labels=[
-                "0-3",
-                "4-7",
-                "8-12",
-                "Tren 12 nam"
-            ]
-        )
-
-        ket_qua["nhom_tuoi_xe"] = (
-            nhom.cat.add_categories(["Khong ro"])
-            .fillna("Khong ro")
-        )
-
+        ket_qua["nhom_tuoi_xe"] = pd.cut(pd.to_numeric(df["Age_of_Vehicle"], errors="coerce").where(lambda x: x.between(0, 50)), [-0.1, 3, 7, 11, 15, 50], labels=THU_TU_TUOI_XE)
         return ket_qua
 
     def phan_tich(
@@ -656,46 +623,14 @@ class PhanTichTheoLoaiDuong:
     """Phan tich tai nan theo loai duong va khu vuc."""
 
     @staticmethod
-    def chuan_hoa_loai_duong(
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Chuan hoa cot loai duong."""
-
+    def chuan_hoa_loai_duong(df: pd.DataFrame) -> pd.DataFrame:
+        """Chuan hoa theo quy tac bieu do TV4."""
         if df.empty:
-            raise DuLieuRongError(
-                "Du lieu tai nan rong."
-            )
-
-        if "Road_Type" not in df.columns:
-            raise ThieuCotError(
-                "Thieu cot Road_Type."
-            )
-
+            raise DuLieuRongError("Du lieu rong.")
+        if "Road_Type" not in df:
+            raise ThieuCotError("Thieu cot Road_Type.")
         ket_qua = df.copy()
-
-        loai_duong = (
-            ket_qua["Road_Type"]
-            .astype("string")
-            .str.strip()
-            .fillna("Unknown")
-        )
-
-        danh_muc = [
-            "Single carriageway",
-            "Dual carriageway",
-            "Roundabout",
-            "One way street",
-            "Slip road",
-            "Unknown"
-        ]
-
-        ket_qua["nhom_loai_duong"] = (
-            loai_duong.where(
-                loai_duong.isin(danh_muc),
-                "Unknown"
-            )
-        )
-
+        ket_qua["nhom_loai_duong"] = df["Road_Type"].astype(str).str.strip().str.lower().map(BANG_LOAI_DUONG)
         return ket_qua
 
     def phan_tich(
@@ -851,69 +786,20 @@ class PhanTichTheoThoiGian:
     """Phan tich tai nan theo ngay, nam va khung gio."""
 
     @staticmethod
-    def chuan_hoa_khung_gio(
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Chia thoi gian thanh cac khung gio phan tich."""
-
+    def chuan_hoa_khung_gio(df: pd.DataFrame) -> pd.DataFrame:
+        """Uu tien Time theo TV4; Hour la phuong an du phong."""
         if df.empty:
-            raise DuLieuRongError(
-                "Du lieu tai nan rong."
-            )
-
+            raise DuLieuRongError("Du lieu rong.")
         ket_qua = df.copy()
-
-        if "Hour" in ket_qua.columns:
-            gio = pd.to_numeric(
-                ket_qua["Hour"],
-                errors="coerce"
-            )
-
-        elif "Time" in ket_qua.columns:
-            gio = pd.to_datetime(
-                ket_qua["Time"],
-                format="%H:%M",
-                errors="coerce"
-            ).dt.hour
-
+        if "Time" in df:
+            gio = BangSoLieuBieuDo.trich_gio(df["Time"])
+        elif "Hour" in df:
+            gio = pd.to_numeric(df["Hour"], errors="coerce")
         else:
-            raise ThieuCotError(
-                "Thieu cot Hour hoac Time."
-            )
-
-        gio = gio.where(
-            gio.between(0, 23) & (gio % 1 == 0)
-        )
-
+            raise ThieuCotError("Thieu Time hoac Hour.")
+        gio = gio.where(gio.between(0, 23) & (gio % 1 == 0))
         ket_qua["gio"] = gio.astype("Int64")
-
-        mang_gio = gio.to_numpy(
-            dtype=float,
-            na_value=np.nan
-        )
-
-        dieu_kien = [
-            (mang_gio >= 0) & (mang_gio <= 5),
-            (mang_gio >= 6) & (mang_gio <= 9),
-            (mang_gio >= 10) & (mang_gio <= 15),
-            (mang_gio >= 16) & (mang_gio <= 19),
-            (mang_gio >= 20) & (mang_gio <= 23)
-        ]
-
-        nhan = [
-            "Dem",
-            "Cao diem sang",
-            "Giua ngay",
-            "Cao diem chieu",
-            "Toi"
-        ]
-
-        ket_qua["khung_gio"] = np.select(
-            dieu_kien,
-            nhan,
-            default="Khong ro"
-        )
-
+        ket_qua["khung_gio"] = pd.cut(gio, [-1, 5, 11, 17, 23], labels=THU_TU_KHUNG_GIO).astype(object)
         return ket_qua
 
     def theo_ngay(
@@ -1006,53 +892,14 @@ class PhanTichMoiTruong:
     """Phan tich tai nan theo dieu kien moi truong."""
 
     @staticmethod
-    def chuan_hoa_thoi_tiet(
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Chuan hoa cac nhom dieu kien thoi tiet."""
-
+    def chuan_hoa_thoi_tiet(df: pd.DataFrame) -> pd.DataFrame:
+        """Chuan hoa theo quy tac bieu do TV4."""
         if df.empty:
-            raise DuLieuRongError(
-                "Du lieu tai nan rong."
-            )
-
-        if "Weather_Conditions" not in df.columns:
-            raise ThieuCotError(
-                "Thieu cot Weather_Conditions."
-            )
-
+            raise DuLieuRongError("Du lieu rong.")
+        if "Weather_Conditions" not in df:
+            raise ThieuCotError("Thieu cot Weather_Conditions.")
         ket_qua = df.copy()
-
-        thoi_tiet = (
-            ket_qua["Weather_Conditions"]
-            .astype("string")
-            .str.strip()
-            .str.lower()
-            .fillna("unknown")
-        )
-
-        dieu_kien = [
-            thoi_tiet.str.startswith("fine").to_numpy(dtype=bool),
-            thoi_tiet.str.startswith("raining").to_numpy(dtype=bool),
-            thoi_tiet.str.startswith("snowing").to_numpy(dtype=bool),
-            thoi_tiet.eq("fog or mist").to_numpy(dtype=bool),
-            thoi_tiet.isin(["unknown", ""]).to_numpy(dtype=bool)
-        ]
-
-        nhan = [
-            "Troi tot",
-            "Mua",
-            "Tuyet",
-            "Suong mu",
-            "Khong ro"
-        ]
-
-        ket_qua["thoi_tiet_chuan"] = np.select(
-            dieu_kien,
-            nhan,
-            default="Khac"
-        )
-
+        ket_qua["thoi_tiet_chuan"] = df["Weather_Conditions"].map(BangSoLieuBieuDo.chuan_hoa_thoi_tiet)
         return ket_qua
 
     @staticmethod
@@ -1146,72 +993,14 @@ class PhanTichTheoLoaiXe:
     """Phan tich tai nan theo nhom phuong tien."""
 
     @staticmethod
-    def chuan_hoa_loai_xe(
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Chuan hoa loai phuong tien thanh 7 nhom."""
-
+    def chuan_hoa_loai_xe(df: pd.DataFrame) -> pd.DataFrame:
+        """Chuan hoa theo quy tac bieu do TV4."""
         if df.empty:
-            raise DuLieuRongError(
-                "Du lieu phuong tien rong."
-            )
-
-        if "Vehicle_Type" not in df.columns:
-            raise ThieuCotError(
-                "Thieu cot Vehicle_Type."
-            )
-
+            raise DuLieuRongError("Du lieu rong.")
+        if "Vehicle_Type" not in df:
+            raise ThieuCotError("Thieu cot Vehicle_Type.")
         ket_qua = df.copy()
-
-        loai_xe = (
-            ket_qua["Vehicle_Type"]
-            .astype("string")
-            .str.strip()
-            .str.lower()
-            .fillna("unknown")
-        )
-
-        dieu_kien = [
-            loai_xe.eq("car").to_numpy(dtype=bool),
-
-            loai_xe.str.contains(
-                "motorcycle",
-                regex=False
-            ).to_numpy(dtype=bool),
-
-            loai_xe.eq(
-                "pedal cycle"
-            ).to_numpy(dtype=bool),
-
-            loai_xe.str.contains(
-                r"bus|coach"
-            ).to_numpy(dtype=bool),
-
-            loai_xe.str.contains(
-                r"goods|van"
-            ).to_numpy(dtype=bool),
-
-            loai_xe.str.contains(
-                "taxi",
-                regex=False
-            ).to_numpy(dtype=bool)
-        ]
-
-        nhan = [
-            "O to",
-            "Xe may",
-            "Xe dap",
-            "Xe buyt",
-            "Xe tai va xe van",
-            "Taxi"
-        ]
-
-        ket_qua["nhom_phuong_tien"] = np.select(
-            dieu_kien,
-            nhan,
-            default="Khac/Khong ro"
-        )
-
+        ket_qua["nhom_phuong_tien"] = df["Vehicle_Type"].map(BangSoLieuBieuDo.gom_nhom_phuong_tien)
         return ket_qua
 
     def phan_tich(
@@ -1344,6 +1133,8 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
                 "Du lieu phan tich rong."
             )
 
+        if "Year" not in df and "Year_tai_nan" in df:
+            df = df.assign(Year=df["Year_tai_nan"])
         cot_bat_buoc = [
             "Accident_Index",
             "Vehicle_Reference",
@@ -1579,7 +1370,7 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
         for ten_bang, cot_nhom in danh_sach_nhom.items():
 
             bang = tong_hop(
-                self._du_lieu,
+                self._du_lieu.dropna(subset=cot_nhom),
                 cot_nhom
             )
 
@@ -1603,7 +1394,7 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
                 tuoi = tuoi_xe["Age_of_Vehicle"]
 
                 tuoi_xe["Age_of_Vehicle"] = tuoi.where(
-                    (tuoi >= 0) & np.isfinite(tuoi)
+                    tuoi.between(0, 50)
                 )
 
                 trung_vi = (
@@ -1816,37 +1607,10 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
             "b4_theo_dieu_kien_moi_truong"
         ]
 
-        # Khong xep hang cac nhom chua xac dinh.
-        bang_tuoi = bang_tuoi.loc[
-            bang_tuoi["nhom_tuoi_xe"] != "Khong ro"
-        ]
-
-        bang_duong = bang_duong.loc[
-            bang_duong["nhom_loai_duong"] != "Unknown"
-        ]
-
-        bang_to_hop = bang_to_hop.loc[
-            (bang_to_hop["nhom_tuoi_xe"] != "Khong ro")
-            & (
-                bang_to_hop["nhom_loai_duong"]
-                != "Unknown"
-            )
-        ]
-
-        bang_gio = bang_gio.loc[
-            bang_gio["khung_gio"] != "Khong ro"
-        ]
-
-        bang_thoi_tiet = bang_thoi_tiet.loc[
-            ~bang_thoi_tiet["thoi_tiet_chuan"].isin(
-                ["Khong ro", "Khac"]
-            )
-        ]
-
-        bang_xe = bang_xe.loc[
-            bang_xe["nhom_phuong_tien"]
-            != "Khac/Khong ro"
-        ]
+        bang_tuoi = bang_tuoi.dropna(subset=["nhom_tuoi_xe"])
+        bang_duong = bang_duong.dropna(subset=["nhom_loai_duong"])
+        bang_gio = bang_gio.dropna(subset=["khung_gio"])
+        nguong_to_hop = max(nguong, 50 if self.so_vu >= 5000 else 1)
 
         return {
             "pham_vi_nam_du_lieu_ghep": "2005-2016",
@@ -1904,7 +1668,7 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
                         "nhom_tuoi_xe",
                         "nhom_loai_duong"
                     ],
-                    nguong
+                    nguong_to_hop
                 ),
 
             "khung_gio_cao_nhat":

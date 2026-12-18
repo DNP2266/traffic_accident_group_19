@@ -204,19 +204,11 @@ def test_nhom_tuoi_xe() -> None:
 
     ket_qua = PhanTichTheoNhomTuoi.tao_nhom_tuoi(df)
 
-    mong_doi = [
-        "0-3",
-        "0-3",
-        "4-7",
-        "4-7",
-        "8-12",
-        "8-12",
-        "Tren 12 nam",
-        "Khong ro",
-        "Khong ro"
+    assert ket_qua["nhom_tuoi_xe"].iloc[:7].tolist() == [
+        "0-3 nam", "0-3 nam", "4-7 nam", "4-7 nam",
+        "8-11 nam", "12-15 nam", "12-15 nam"
     ]
-
-    assert ket_qua["nhom_tuoi_xe"].tolist() == mong_doi
+    assert ket_qua["nhom_tuoi_xe"].iloc[7:].isna().all()
     assert "nhom_tuoi_xe" not in df.columns
 
 
@@ -235,16 +227,13 @@ def test_khung_gio() -> None:
         .chuan_hoa_khung_gio(df)
     )
 
-    mong_doi = [
-        "Dem", "Dem",
-        "Cao diem sang", "Cao diem sang",
-        "Giua ngay", "Giua ngay",
-        "Cao diem chieu", "Cao diem chieu",
-        "Toi", "Toi",
-        "Khong ro", "Khong ro"
+    assert ket_qua["khung_gio"].iloc[:10].tolist() == [
+        "Đêm (00–05h)", "Đêm (00–05h)",
+        "Sáng (06–11h)", "Sáng (06–11h)", "Sáng (06–11h)",
+        "Chiều (12–17h)", "Chiều (12–17h)",
+        "Tối (18–23h)", "Tối (18–23h)", "Tối (18–23h)"
     ]
-
-    assert ket_qua["khung_gio"].tolist() == mong_doi
+    assert ket_qua["khung_gio"].iloc[10:].isna().all()
 
     assert pd.api.types.is_integer_dtype(
         ket_qua["gio"]
@@ -504,6 +493,36 @@ def test_tra_loi_cau_hoi() -> None:
     assert ket_qua == tra_loi_cau_hoi(df)
 
 
+def test_doi_chieu_tv4() -> None:
+    from src.ten_goi.bieu_do import BangSoLieuBieuDo
+    df = tao_du_lieu_mau()
+    df["Time"] = df["Hour"].map(lambda h: f"{h:02d}:00")
+    df.loc[1, "Age_of_Vehicle"] = 51
+    df.loc[2, "Vehicle_Type"] = "109"
+    bo = BoPhanTichTaiNan(df)
+    tv4 = BangSoLieuBieuDo(bo.du_lieu_cap_xe)
+    b1, b2, b3, b4, b5 = bo.bang_ket_qua.values()
+    rate = "ty_le_vu_nghiem_trong_pct"
+    h1, counts = tv4.bang_to_hop_tuoi_va_duong()
+    for _, row in b1.iterrows():
+        i, j = row["nhom_tuoi_xe"], row["nhom_loai_duong"]
+        assert row["so_vu"] == counts.loc[i, j]
+        assert np.isclose(row[rate], h1.loc[i, j], atol=0.0001)
+    h2 = tv4.bang_loai_duong_va_khung_gio()
+    for _, row in b2.iterrows():
+        if row["nhom_loai_duong"] in h2.columns:
+            assert np.isclose(row[rate], h2.loc[row["khung_gio"], row["nhom_loai_duong"]], atol=0.0001)
+    for left, right, key, other in [
+        (b3, tv4.bang_nhom_phuong_tien(), "nhom_phuong_tien", "nhom_phuong_tien"),
+        (b4, tv4.bang_dieu_kien_moi_truong(), "thoi_tiet_chuan", "nhom_thoi_tiet"),
+        (b5, tv4.bang_xu_huong_theo_nam(), "Year", "nam"),
+    ]:
+        merged = left.merge(right, left_on=key, right_on=other)
+        assert len(merged) == len(left) == len(right)
+        assert (merged["so_vu_x"] == merged["so_vu_y"]).all()
+        assert np.allclose(merged[rate], merged["ty_le_pct"], atol=0.0001)
+
+
 def chay_kiem_thu() -> None:
     """Chay lan luot cac ca kiem thu."""
 
@@ -521,7 +540,8 @@ def chay_kiem_thu() -> None:
         test_khoa_trung,
         test_nam_bang_ket_qua,
         test_xuat_csv,
-        test_tra_loi_cau_hoi
+        test_tra_loi_cau_hoi,
+        test_doi_chieu_tv4
     ]
 
     so_thanh_cong = 0
