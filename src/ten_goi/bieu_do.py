@@ -1,4 +1,4 @@
-"""Mo-dun tinh bang tong hop va ve nam bieu do PNG chuan hoc thuat cho du an."""
+"""Mo-dun tinh bang tong hop va ve bieu do."""
 
 from pathlib import Path
 
@@ -473,7 +473,7 @@ class BangSoLieuBieuDo:
 
 
 class BoVeBieuDo:
-    """Ve va xuat nam bieu do PNG chuan hoc thuat tu BangSoLieuBieuDo."""
+    """Ve va xuat bieu do tu BangSoLieuBieuDo."""
 
     MAU_CHINH = "#2b5c8f"
     MAU_NOI_BAT = "#c62828"
@@ -925,7 +925,7 @@ class BoVeBieuDo:
         return self._luu_va_dong(fig, "h5_xu_huong_theo_nam.png")
 
     def ve_tat_ca(self) -> list[Path]:
-        """Ve va luu du nam bieu do PNG vao thu_muc_ra.
+        """Ve va luu bieu do vao thu_muc_ra.
 
         Tham so:
             Khong co tham so bo sung.
@@ -949,7 +949,7 @@ class BoVeBieuDo:
         return self.danh_sach_tep_hinh
 
     def __len__(self) -> int:
-        """Tra ve so luong tep bieu do PNG da xuat."""
+        """Tra ve so luong bieu do da xuat."""
         return len(self._danh_sach_tep)
 
     def __repr__(self) -> str:
@@ -961,7 +961,7 @@ class BoVeBieuDo:
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    """Ve va xuat nam bieu do PNG tra loi cau hoi phan tich vao thu_muc_ra.
+    """Ve va xuat bieu do tra loi cau hoi phan tich vao thu_muc_ra.
 
     Tham so:
         df: Bang du lieu tai nan da lam sach (gom thong tin phuong tien).
