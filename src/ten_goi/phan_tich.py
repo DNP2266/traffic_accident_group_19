@@ -246,55 +246,94 @@ def tong_hop(
     return bang
 
 
-
-
-
-
-
 class PhanTichTheoNhomTuoi:
-    """Phân tích tai nạn theo nhóm tuổi phương tiện."""
+    """Phan tich tai nan theo nhom tuoi phuong tien."""
 
-    def tao_nhom_tuoi(self, df):
-        """Phân chia tuổi xe thành các nhóm."""
+    @staticmethod
+    def tao_nhom_tuoi(
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Chuan hoa tuoi xe thanh cac nhom phan tich."""
 
-        df = df.copy()
+        if df.empty:
+            raise DuLieuRongError(
+                "Du lieu phuong tien rong."
+            )
+
+        if "Age_of_Vehicle" not in df.columns:
+            raise ThieuCotError(
+                "Thieu cot Age_of_Vehicle."
+            )
+
+        ket_qua = df.copy()
 
         tuoi = pd.to_numeric(
-            df['Age_of_Vehicle'], errors='coerce'
+            ket_qua["Age_of_Vehicle"],
+            errors="coerce"
         )
 
-        df['Nhom_Tuoi_Xe'] = pd.cut(
-            tuoi.where(tuoi >= 0),
-            bins=[0, 3, 5, 10, 15, 20, 30, float('inf')],
+        tuoi = tuoi.where(
+            (tuoi >= 0) & np.isfinite(tuoi)
+        )
+
+        nhom = pd.cut(
+            tuoi,
+            bins=[-1, 3, 7, 12, np.inf],
             labels=[
-                '0-3', '4-5', '6-10', '11-15',
-                '16-20', '21-30', 'Tren 30'
-            ],
-            include_lowest=True
+                "0-3",
+                "4-7",
+                "8-12",
+                "Tren 12 nam"
+            ]
         )
 
-        df['Nhom_Tuoi_Xe'] = (
-            df['Nhom_Tuoi_Xe'].cat.add_categories(['Khong ro'])
-            .fillna('Khong ro')
+        ket_qua["nhom_tuoi_xe"] = (
+            nhom.cat.add_categories(["Khong ro"])
+            .fillna("Khong ro")
         )
 
-        return df
+        return ket_qua
 
-    def phan_tich(self, df):
-        """Phân tích mức độ nghiêm trọng theo nhóm tuổi xe."""
+    def phan_tich(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Tong hop ty le KSI theo nhom tuoi xe."""
 
-        df = self.tao_nhom_tuoi(df)
-
-        return tong_hop(df, 'Nhom_Tuoi_Xe')
-
-    def theo_loai_duong(self, df):
-        """Phân tích nhóm tuổi xe kết hợp loại đường."""
-
-        df = self.tao_nhom_tuoi(df)
+        du_lieu = self.tao_nhom_tuoi(df)
 
         return tong_hop(
-            df,
-            ['Nhom_Tuoi_Xe', 'Road_Type']
+            du_lieu,
+            ["nhom_tuoi_xe"]
+        )
+
+    def theo_loai_duong(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich ket hop tuoi xe va loai duong."""
+
+        du_lieu = self.tao_nhom_tuoi(df)
+
+        if "nhom_loai_duong" not in du_lieu.columns:
+
+            if "Road_Type" not in du_lieu.columns:
+                raise ThieuCotError(
+                    "Thieu cot Road_Type."
+                )
+
+            du_lieu["nhom_loai_duong"] = (
+                du_lieu["Road_Type"]
+                .astype("string")
+                .fillna("Unknown")
+            )
+
+        return tong_hop(
+            du_lieu,
+            [
+                "nhom_tuoi_xe",
+                "nhom_loai_duong"
+            ]
         )
 
 
