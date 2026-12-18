@@ -1544,6 +1544,192 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
         return self.phan_tich(
             self._du_lieu_cap_vu
         )
+    
+    def tao_bang_ket_qua(
+        self
+    ) -> dict[str, pd.DataFrame]:
+        """Tao 5 bang phan tich chinh thuc cua de tai."""
+
+        danh_sach_nhom = {
+            "b1_to_hop_tuoi_xe_va_loai_duong": [
+                "nhom_tuoi_xe",
+                "nhom_loai_duong"
+            ],
+
+            "b2_theo_loai_duong_va_khung_gio": [
+                "nhom_loai_duong",
+                "khung_gio"
+            ],
+
+            "b3_theo_nhom_phuong_tien": [
+                "nhom_phuong_tien"
+            ],
+
+            "b4_theo_dieu_kien_moi_truong": [
+                "thoi_tiet_chuan"
+            ],
+
+            "b5_xu_huong_theo_nam": [
+                "Year"
+            ]
+        }
+
+        self._bang_ket_qua = {}
+
+        for ten_bang, cot_nhom in danh_sach_nhom.items():
+
+            bang = tong_hop(
+                self._du_lieu,
+                cot_nhom
+            )
+
+            if ten_bang in [
+                "b1_to_hop_tuoi_xe_va_loai_duong",
+                "b3_theo_nhom_phuong_tien"
+            ]:
+
+                bang["so_vu_lien_quan"] = bang["so_vu"]
+
+                # Tinh trung vi tuoi xe o cap phuong tien.
+                tuoi_xe = self._du_lieu[
+                    cot_nhom + ["Age_of_Vehicle"]
+                ].copy()
+
+                tuoi_xe["Age_of_Vehicle"] = pd.to_numeric(
+                    tuoi_xe["Age_of_Vehicle"],
+                    errors="coerce"
+                )
+
+                tuoi = tuoi_xe["Age_of_Vehicle"]
+
+                tuoi_xe["Age_of_Vehicle"] = tuoi.where(
+                    (tuoi >= 0) & np.isfinite(tuoi)
+                )
+
+                trung_vi = (
+                    tuoi_xe.groupby(
+                        cot_nhom,
+                        dropna=False,
+                        observed=True
+                    )["Age_of_Vehicle"]
+                    .median()
+                    .reset_index(
+                        name="tuoi_xe_trung_vi"
+                    )
+                )
+
+                bang = bang.merge(
+                    trung_vi,
+                    on=cot_nhom,
+                    how="left",
+                    validate="one_to_one"
+                )
+
+                # Thuong vong khong the quy rieng cho tung xe.
+                bang = bang.drop(
+                    columns=["so_nguoi_thuong_vong"],
+                    errors="ignore"
+                )
+
+            else:
+
+                bang["tong_thuong_vong"] = (
+                    bang["so_nguoi_thuong_vong"]
+                )
+
+                bang["thuong_vong_tb_moi_vu"] = (
+                    bang["tong_thuong_vong"]
+                    / bang["so_vu"]
+                ).round(4)
+
+            bang["du_nguong_mau"] = (
+                bang["so_vu"] >= self.ty_le.nguong_mau
+            )
+
+            bang["chenh_lech_diem_phan_tram"] = (
+                bang["ty_le_vu_nghiem_trong_pct"]
+                - self.ty_le_nghiem_trong_chung
+            ).round(4)
+
+            bang = bang.sort_values(
+                by=cot_nhom,
+                kind="stable"
+            ).reset_index(drop=True)
+
+            self._bang_ket_qua[ten_bang] = bang
+
+        return {
+            ten: bang.copy()
+            for ten, bang in self._bang_ket_qua.items()
+        }
+
+    @property
+    def bang_ket_qua(
+        self
+    ) -> dict[str, pd.DataFrame]:
+        """Tra ve ban sao cac bang ket qua."""
+
+        if not self._bang_ket_qua:
+            return self.tao_bang_ket_qua()
+
+        return {
+            ten: bang.copy()
+            for ten, bang in self._bang_ket_qua.items()
+        }
+
+    def luu_bang_csv(
+        self,
+        thu_muc_bang: str | Path
+    ) -> list[Path]:
+        """Xuat 5 bang ket qua bang csv.writer.
+
+        Tham so:
+            thu_muc_bang: Thu muc chua cac tep CSV.
+
+        Tra ve:
+            Danh sach duong dan cac tep da tao.
+
+        Ngoai le:
+            OSError: Khong the tao hoac ghi tep.
+        """
+
+        thu_muc = Path(thu_muc_bang)
+
+        thu_muc.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        danh_sach_tep = []
+
+        for ten_bang, bang in self.bang_ket_qua.items():
+
+            duong_dan = thu_muc / f"{ten_bang}.csv"
+
+            with duong_dan.open(
+                "w",
+                encoding="utf-8-sig",
+                newline=""
+            ) as tep:
+
+                writer = csv.writer(tep)
+
+                writer.writerow(bang.columns.tolist())
+
+                for dong in bang.itertuples(
+                    index=False,
+                    name=None
+                ):
+
+                    writer.writerow([
+                        "" if pd.isna(gia_tri)
+                        else gia_tri
+                        for gia_tri in dong
+                    ])
+
+            danh_sach_tep.append(duong_dan)
+
+        return danh_sach_tep
 
     def __len__(self) -> int:
 
