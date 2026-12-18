@@ -121,10 +121,10 @@ class BangSoLieuBieuDo:
 
     @staticmethod
     def trich_gio(cot_thoi_gian: pd.Series) -> pd.Series:
-        """Trich xuat gia tri gio (0..23) tu cot Time dang chuoi hoac datetime.
+        """Trich xuat gia tri gio (0..23) tu cot Time (chuoi, dt.time, datetime).
 
         Tham so:
-            cot_thoi_gian: Cot Time trong bang du lieu tai nan.
+            cot_thoi_gian: Cot Time dang 'HH:MM', 'HH:MM:SS', dt.time hoac datetime.
 
         Tra ve:
             Series so thuc chua gio trong ngay (0..23), o loi la NaN.
@@ -136,7 +136,10 @@ class BangSoLieuBieuDo:
             return cot_thoi_gian.dt.hour
         except AttributeError:
             chuoi = cot_thoi_gian.astype(str).str.strip()
-            thoi_gian = pd.to_datetime(chuoi, format="%H:%M", errors="coerce")
+            gio_phut = chuoi.str.extract(r"^(\d{1,2}:\d{2})(:\d{2})?$")[0]
+            thoi_gian = pd.to_datetime(
+                gio_phut, format="%H:%M", errors="coerce"
+            )
             return thoi_gian.dt.hour
 
     @staticmethod
