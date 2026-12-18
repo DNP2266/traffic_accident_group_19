@@ -7,8 +7,9 @@ thanh_vien:
   - "24280114 Do Quang Vu"
   - "24280071 Nguyen Sanh Huy"
 cau_hoi: >
-  So vu tai nan theo gio trong tuan tap trung vao nhung khung gio nao,
-  va muc tap trung do khac nhau ra sao giua cac loai duong va loai phuong tien?
+  Ty le vu co nguoi chet hoac bi thuong nang khac nhau the nao giua cac nhom
+  tuoi xe va giua cac loai duong, va to hop nao co ty le cao nhat tai
+  Vuong quoc Anh trong giai doan 2005-2017?
 seed: 20262
 # -----------------------------------------------------------------------------
 # 1. Duong dan
@@ -47,7 +48,16 @@ nguon_du_lieu:
       - "Accident_Index"
       - "Accident_Severity"
       - "Date"
+      - "Day_of_Week"
+      - "Time"
       - "Road_Type"
+      - "Road_Surface_Conditions"
+      - "Weather_Conditions"
+      - "Urban_or_Rural_Area"
+      - "Speed_limit"
+      - "Number_of_Casualties"
+      - "Number_of_Vehicles"
+      - "Year"
 
   phuong_tien:
     ten: "Vehicle Information"
@@ -64,7 +74,12 @@ nguon_du_lieu:
     cot_su_dung:
       - "Accident_Index"
       - "Vehicle_Reference"
+      - "Vehicle_Type"
       - "Age_of_Vehicle"
+      - "Age_Band_of_Driver"
+      - "Sex_of_Driver"
+      - "Journey_Purpose_of_Driver"
+      - "Year"
 # -----------------------------------------------------------------------------
 # 3. Hop nhat hai nguon
 # -----------------------------------------------------------------------------
@@ -208,29 +223,32 @@ lam_sach:
   
   danh_muc_trung: {}
 
+  trung_lap:
+    tai_nan:
+      - "Accident_Index"
+    phuong_tien:
+      - "Accident_Index"
+      - "Vehicle_Reference"
+    giu_lai: "first"
 
-nguon_du_lieu:
-  - ten: "Thong tin vu tai nan (UK)"
-    loai: "csv"
-    duong_dan: "data/raw/Accident_Information.csv"
-  - ten: "Thong tin phuong tien lien quan (UK)"
-    loai: "csv"
-    duong_dan: "data/raw/Vehicle_Information.csv"
-
+# -----------------------------------------------------------------------------
+# 5. Nap du lieu, phan tich va bieu do
+# -----------------------------------------------------------------------------
 nap:
   ma_hoa_thu_tu:
     - "utf-8-sig"
     - "latin1"
   cot_khoa_hop_nhat: "Accident_Index"
   kieu_hop_nhat: "inner"
-  tep_trung_gian_hop_nhat: "data/interim/du_lieu_hop_nhat.parquet"
+  tep_trung_gian_hop_nhat: "data/interim/du_lieu_da_ghep.csv"
 
 phan_tich:
   cot_ma_tai_nan: "Accident_Index"
-  cot_gio: "Gio"
+  cot_gio: "Time"
   cot_thu: "Day_of_Week"
   cot_loai_duong: "Road_Type"
   cot_loai_phuong_tien: "Vehicle_Type"
+  cot_tuoi_xe: "Age_of_Vehicle"
   cot_muc_do: "Accident_Severity"
   cot_nan_nhan: "Number_of_Casualties"
   thu_tu_thu:
@@ -242,22 +260,21 @@ phan_tich:
     - "Saturday"
     - "Sunday"
   khung_gio:
-    "00-05h (Dem/Sang som)": [0, 5]
-    "06-09h (Cao diem sang)": [6, 9]
-    "10-15h (Giua ngay)": [10, 15]
-    "16-19h (Cao diem chieu)": [16, 19]
-    "20-23h (Toi)": [20, 23]
-  so_gio_cao_diem_tap_trung: 4
+    "Dem (00-05h)": [0, 5]
+    "Sang (06-11h)": [6, 11]
+    "Chieu (12-17h)": [12, 17]
+    "Toi (18-23h)": [18, 23]
   top_loai_duong: 5
-  top_loai_phuong_tien: 6
+  top_loai_phuong_tien: 7
   gia_tri_loai_tru_xep_hang:
     - "Unknown"
 
 bieu_do:
   dpi: 300
-  kich_thuoc_mac_dinh: [11.0, 6.5]
+  kich_thuoc_mac_dinh: [9.5, 5.5]
   ten_tep:
-    nhiet_gio_thu: "h1_nhiet_gio_thu.png"
-    gio_loai_duong: "h2_gio_theo_loai_duong.png"
-    gio_phuong_tien: "h3_gio_theo_loai_phuong_tien.png"
-    tap_trung_cao_diem: "h4_muc_tap_trung_cao_diem.png"
+    to_hop_tuoi_xe_loai_duong: "h1_to_hop_tuoi_xe_va_loai_duong.png"
+    loai_duong_khung_gio: "h2_loai_duong_va_khung_gio.png"
+    nhom_phuong_tien: "h3_nhom_phuong_tien.png"
+    dieu_kien_moi_truong: "h4_dieu_kien_moi_truong.png"
+    xu_huong_theo_nam: "h5_xu_huong_theo_nam.png"
