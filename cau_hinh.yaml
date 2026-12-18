@@ -37,8 +37,6 @@ nguon_du_lieu:
     ten: "Accident Information"
     loai: "csv"
     duong_dan: "data/raw/Accident_Information.csv"
-    giay_phep: "<chua co>"
-    url_goc: "<chua co>"
     khoa: "Accident_Index"
     cot_bat_buoc:
       - "Accident_Index"
@@ -55,8 +53,6 @@ nguon_du_lieu:
     ten: "Vehicle Information"
     loai: "csv"
     duong_dan: "data/raw/Vehicle_Information.csv"
-    giay_phep: "<chua co>"
-    url_goc: "<chua co>"
     khoa: "Accident_Index"
     khoa_ban_ghi:
       - "Accident_Index"
@@ -258,7 +254,7 @@ phan_tich:
     - "Unknown"
 
 bieu_do:
-  dpi: 150
+  dpi: 300
   kich_thuoc_mac_dinh: [11.0, 6.5]
   ten_tep:
     nhiet_gio_thu: "h1_nhiet_gio_thu.png"
