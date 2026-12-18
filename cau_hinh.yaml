@@ -17,8 +17,11 @@ duong_dan:
   du_lieu:
     tai_nan: "data/raw/Accident_Information.csv"
     phuong_tien: "data/raw/Vehicle_Information.csv"
-    trung_gian: "data/interim"
-    da_lam_sach: "data/processed/tai_nan_da_lam_sach.csv"
+    trung_gian: "data/interim/du_lieu_da_ghep.csv"
+    da_lam_sach:
+      tai_nan: data/processed/tai_nan_da_lam_sach.csv
+      phuong_tien: data/processed/phuong_tien_da_lam_sach.csv
+      da_ghep: data/processed/du_lieu_da_ghep.csv
   ket_qua:
     thu_muc: "ket_qua"
     hinh: "ket_qua/hinh"
