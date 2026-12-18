@@ -4,38 +4,13 @@ Dự án phân tích dữ liệu khám phá (EDA), nghiên cứu sự thay đổ
 
 ---
 
-## Mục lục
-
-- [1. Câu hỏi phân tích](#1-câu-hỏi-phân-tích)
-  - [Câu hỏi nghiên cứu chính](#câu-hỏi-nghiên-cứu-chính)
-  - [Các câu hỏi nghiên cứu phụ](#các-câu-hỏi-nghiên-cứu-phụ)
-  - [Phạm vi phân tích](#phạm-vi-phân-tích)
-- [2. Nguồn dữ liệu](#2-nguồn-dữ-liệu)
-  - [Nguồn dữ liệu](#nguồn-dữ-liệu)
-  - [Tích hợp dữ liệu](#tích-hợp-dữ-liệu)
-  - [Các biến chính phục vụ phân tích](#các-biến-chính-phục-vụ-phân-tích)
-- [3. Hướng dẫn chạy chương trình](#3-hướng-dẫn-chạy-chương-trình)
-  - [Sao chép repository](#1-sao-chép-repository)
-  - [Tạo môi trường ảo](#2-tạo-môi-trường-ảo)
-  - [Cài đặt thư viện](#3-cài-đặt-các-thư-viện-cần-thiết)
-  - [Tải dữ liệu](#4-tải-các-bộ-dữ-liệu-gốc)
-  - [Chạy toàn bộ chương trình](#5-chạy-toàn-bộ-quy-trình-phân-tích)
-  - [Chạy từng giai đoạn](#6-chạy-từng-giai-đoạn-riêng-biệt)
-  - [Chạy kiểm thử](#7-chạy-kiểm-thử)
-  - [Kết quả đầu ra](#kết-quả-đầu-ra)
-- [4. Cấu trúc thư mục](#4-cấu-trúc-thư-mục)
-- [5. Danh sách các lớp](#5-danh-sách-các-lớp)
-- [6. Các quyết định trong quá trình làm sạch dữ liệu](#6-các-quyết-định-trong-quá-trình-làm-sạch-dữ-liệu)
-- [7. Kết quả chính](#7-kết-quả-chính)
-- [8. Môi trường thực thi](#8-môi-trường-thực-thi)
-
----
-
-## 1. Câu hỏi phân tích
+## Cau hoi phan tich
 
 ### Câu hỏi nghiên cứu chính
 
 Mức độ nghiêm trọng của các vụ tai nạn giao thông tại Vương quốc Anh thay đổi như thế nào theo loại đường, đặc điểm phương tiện, yếu tố thời gian và điều kiện môi trường trong giai đoạn 2005–2017?
+
+- **Câu hỏi trọng tâm định lượng:** Tỷ lệ vụ có người chết hoặc bị thương nặng (KSI — Killed or Seriously Injured) khác nhau thế nào giữa các nhóm tuổi xe và giữa các loại đường, và tổ hợp nào có tỷ lệ cao nhất tại Vương quốc Anh trong giai đoạn 2005–2017?
 
 ### Các câu hỏi nghiên cứu phụ
 
@@ -74,7 +49,7 @@ Dự án không nhằm mục đích xác định mối quan hệ nhân quả tr�
 
 ---
 
-## 2. Nguồn dữ liệu
+## Nguon du lieu
 
 Dự án sử dụng hai bộ dữ liệu thuộc bộ dữ liệu mở về an toàn giao thông đường bộ của Vương quốc Anh (UK Road Safety Open Data), được công bố bởi Bộ Giao thông Vận tải Vương quốc Anh (Department for Transport - DfT).
 
@@ -97,7 +72,7 @@ Hai bộ dữ liệu được tích hợp thông qua mã định danh chung củ
 
 - `Accident_Index`
 
-Bộ dữ liệu tai nạn chứa thông tin ở cấp độ vụ tai nạn, trong khi bộ dữ liệu phương tiện chứa thông tin ở cấp độ phương tiện. Do đó, một vụ tai nạn có thể tương ứng với nhiều bản ghi phương tiện.
+Bộ dữ liệu tai nạn chứa thông tin ở cấp độ vụ tai nạn, trong khi bộ dữ liệu phương tiện chứa thông tin ở cấp độ phương tiện. Do đó, một vụ tai nạn có thể tương ứng với nhiều bản ghi phương tiện. Vì `Vehicle_Information.csv` dừng ở năm 2016, phần giao đầy đủ cả hai bộ dữ liệu theo `Accident_Index` phủ giai đoạn **2005–2016** (`1.389.724` vụ duy nhất / `2.058.408` lượt phương tiện).
 
 ### Các biến chính phục vụ phân tích
 
@@ -118,13 +93,13 @@ Bộ dữ liệu tai nạn chứa thông tin ở cấp độ vụ tai nạn, tro
 
 ---
 
-## 3. Hướng dẫn chạy chương trình
+## Cach chay
 
 ### 3.1. Sao chép repository
 
 ```bash
-git clone <GITHUB_REPOSITORY_URL>
-cd Traffic_Accidents_Vehicles
+git clone https://github.com/DNP2266/traffic_accident_group_19.git
+cd traffic_accident_group_19
 ```
 
 ### 3.2. Tạo môi trường ảo
@@ -193,10 +168,10 @@ Sau khi chương trình chạy thành công, các kết quả sau sẽ được 
 
 ---
 
-## 4. Cấu trúc thư mục
+## Cau truc thu muc
 
 ```text
-Traffic_Accidents_Vehicles/
+traffic_accident_group_19/
 │
 ├── README.md
 ├── PHAN_CONG.md
@@ -207,6 +182,7 @@ Traffic_Accidents_Vehicles/
 │
 ├── data/
 │   ├── raw/
+│   │   └── CACH_LAY_DU_LIEU.md
 │   ├── external/
 │   ├── interim/
 │   └── processed/
@@ -245,25 +221,24 @@ Traffic_Accidents_Vehicles/
 
 ---
 
-## 5. Danh sách các lớp
+## Danh sach lop
 
 Dự án sử dụng lập trình hướng đối tượng (OOP) để phân chia trách nhiệm giữa các thành phần: nạp dữ liệu, làm sạch dữ liệu, phân tích và trực quan hóa.
 
 | Tên lớp | File | Chức năng |
 |---|---|---|
-| [Tên lớp cơ sở trừu tượng thực tế] | `lop_co_so.py` | Định nghĩa giao diện chung cho các lớp nạp hoặc xử lý dữ liệu |
-| [Tên lớp con thứ nhất] | `nap.py` | Nạp bộ dữ liệu tai nạn |
-| [Tên lớp con thứ hai] | `nap.py` | Nạp bộ dữ liệu phương tiện |
-| [Tên lớp làm sạch thực tế] | `lam_sach.py` | Xử lý giá trị thiếu, dữ liệu trùng lặp, kiểu dữ liệu không chính xác và chuẩn hóa danh mục |
-| [Tên lớp phân tích thực tế] | `phan_tich.py` | Tính toán thống kê mô tả và giải quyết các câu hỏi phân tích |
-| [Tên lớp trực quan hóa thực tế] | `bieu_do.py` | Tạo và xuất các biểu đồ phân tích |
-| [Tên lớp cấu hình thực tế] | `cau_hinh.py` | Đọc và kiểm tra tính hợp lệ của cấu hình dự án |
+| `LoiDuAnError` *(và các lớp con)*, `BoNapDuLieu` *(ABC)* | `src/ten_goi/lop_co_so.py` | Định nghĩa cây ngoại lệ nghiệp vụ chung và giao diện trừu tượng (`@abstractmethod`) cho các lớp nạp dữ liệu |
+| `NapCSV`, `NapExcel` | `src/ten_goi/nap.py` | Kế thừa `BoNapDuLieu` để nạp dữ liệu từ tệp CSV (hỗ trợ nhiều bảng mã) và tệp Excel |
+| `BoLamSach` | `src/ten_goi/lam_sach.py` | Xử lý giá trị thiếu, dữ liệu trùng lặp, kiểu dữ liệu không chính xác và chuẩn hóa danh mục theo `cau_hinh.yaml` |
+| `BoPhanTichTaiNan` *(và các lớp thành phần theo từng trục)* | `src/ten_goi/phan_tich.py` | Tính toán thống kê mô tả, tỷ lệ nghiêm trọng cấp vụ và giải quyết các câu hỏi phân tích |
+| `BangSoLieuBieuDo`, `BoVeBieuDo` | `src/ten_goi/bieu_do.py` | Xác thực đầu vào, khử trùng lặp cấp vụ, dựng 5 bảng số liệu và xuất 5 biểu đồ PNG (≥ 150 dpi) |
+| `CauHinh` | `src/ten_goi/cau_hinh.py` | Đọc và kiểm tra tính hợp lệ của cấu hình dự án từ `cau_hinh.yaml` |
 
-Danh sách lớp cuối cùng phải khớp với phần cài đặt thực tế trong mã nguồn.
+Danh sách lớp trên khớp với phần cài đặt thực tế trong `src/ten_goi/`.
 
 ---
 
-## 6. Các quyết định trong quá trình làm sạch dữ liệu
+## Quyet dinh lam sach du lieu
 
 Dữ liệu gốc có thể chứa nhiều vấn đề liên quan đến chất lượng dữ liệu. Quy trình làm sạch sẽ xác định và xử lý những vấn đề này trước khi tiến hành phân tích.
 
@@ -288,19 +263,17 @@ Các quyết định làm sạch dữ liệu chi tiết và số liệu thống 
 
 ---
 
-## 7. Kết quả chính
+## Ket qua chinh
 
-Phần này trình bày các kết quả phân tích chính nhằm trả lời những câu hỏi nghiên cứu đã đề ra.
-
-**Lưu ý:** Các kết quả định lượng bên dưới cần được cập nhật sau khi chạy hoàn chỉnh chương trình phân tích. Không đưa vào các giá trị ước tính hoặc chưa được kiểm chứng.
+Phần này trình bày các kết quả phân tích chính nhằm trả lời những câu hỏi nghiên cứu đã đề ra trên phần giao đầy đủ hai nguồn giai đoạn `2005–2016` (`1.389.724` vụ duy nhất / `2.058.408` lượt phương tiện). Các chỉ số bổ sung từ `phan_tich.py` sẽ tiếp tục được đồng bộ 100% với `ket_qua/tom_tat.json` sau lần chạy toàn tuyến cuối cùng.
 
 ### 7.1. Mức độ nghiêm trọng của tai nạn và các yếu tố thời gian
 
 - Phân phối mức độ nghiêm trọng của tai nạn theo các ngày trong tuần.
-- Sự thay đổi tỷ lệ tai nạn chết người và nghiêm trọng trong giai đoạn 2005–2017.
+- Sự thay đổi tỷ lệ tai nạn chết người và nghiêm trọng trong giai đoạn 2005–2016.
 - Các khoảng thời gian có tần suất xảy ra tai nạn chết người và nghiêm trọng cao nhất.
 
-**Kết luận chính:** [Điền kết quả định lượng nổi bật nhất.]
+**Kết luận chính:** Tỷ lệ vụ nghiêm trọng/tử vong (KSI) tăng dần từ `13,7%` (`2005`) lên đỉnh **`17,1%`** (`2016`); khung giờ **Đêm (`00–05h`)** có tỷ lệ KSI cao vượt trội ở cả ba loại đường chính (`Đường đôi: 24,3%`, `Đường 1 làn/chiều: 22,7%`, `Vòng xuyến: 16,6%`).
 
 ### 7.2. Phân tích rủi ro theo loại đường
 
@@ -308,7 +281,7 @@ Phần này trình bày các kết quả phân tích chính nhằm trả lời n
 - Phân tích sự khác biệt về mức độ nghiêm trọng của tai nạn giữa khu vực đô thị và nông thôn.
 - Xác định loại đường có tỷ lệ tai nạn nghiêm trọng cao nhất.
 
-**Kết luận chính:** [Điền loại đường có tỷ lệ cao nhất và tỷ lệ phần trăm tương ứng.]
+**Kết luận chính:** Đường 1 làn/chiều (`Single carriageway`) và Đường đôi (`Dual carriageway`) có tỷ lệ KSI cao hơn rõ rệt so với Vòng xuyến (`Roundabout`, thấp nhất ở mức `7,7%–16,6%` tùy nhóm tuổi xe và khung giờ).
 
 ### 7.3. Đặc điểm phương tiện
 
@@ -316,42 +289,42 @@ Phần này trình bày các kết quả phân tích chính nhằm trả lời n
 - Phân phối mức độ nghiêm trọng của tai nạn theo các nhóm tuổi đời phương tiện.
 - Xác định các loại phương tiện và nhóm tuổi phương tiện có tỷ lệ tai nạn nghiêm trọng và chết người cao hơn.
 
-**Kết luận chính:** [Điền kết quả phân tích nổi bật nhất liên quan đến phương tiện.]
+**Kết luận chính:** **Xe máy (`28,6%`)** có tỷ lệ KSI cao gần gấp đôi trung bình chung (`14,8%`) và hơn gấp đôi **Ô tô con / Taxi (`13,3%`)**; tiếp theo là **Xe tải nặng HGV (`19,8%`)** và **Xe đạp (`18,7%`)**. Theo tuổi xe, nhóm **trên 15 năm** ghi nhận tỷ lệ KSI cao nhất.
 
 ### 7.4. Điều kiện môi trường
 
 - So sánh mức độ nghiêm trọng của tai nạn theo tình trạng mặt đường.
 - So sánh mức độ nghiêm trọng của tai nạn theo điều kiện thời tiết.
 
-**Kết luận chính:** [Điền kết quả phân tích nổi bật nhất liên quan đến môi trường.]
+**Kết luận chính:** **Sương mù (`16,9%`)** ghi nhận tỷ lệ KSI cao nhất; tiếp theo là **Quang đãng (`15,2%`)** cao hơn **Mưa (`13,3%`)** và **Tuyết (`10,6%`)**, phản ánh tương quan với tốc độ lưu thông cao hơn khi trời khô ráo (không suy diễn nhân quả).
 
 ### 7.5. Phân tích kết hợp
 
 - So sánh mức độ nghiêm trọng của tai nạn giữa các nhóm tuổi phương tiện và các loại đường.
 - Xác định những tổ hợp có tỷ lệ tai nạn chết người và nghiêm trọng cao hơn.
 
-**Kết luận chính:** [Điền kết quả phân tích kết hợp nổi bật nhất.]
+**Kết luận chính:** Tổ hợp có tỷ lệ KSI cao nhất là **Xe trên 15 năm × Đường 1 làn/chiều (`Single carriageway`)** đạt **`20,3%`** (`n = 54.959` vụ), tiếp theo là **Xe trên 15 năm × Đường đôi (`Dual carriageway`)** đạt **`18,6%`** (`n = 9.290` vụ); thấp nhất là **Xe 8–11 năm × Vòng xuyến (`Roundabout`)** đạt **`7,7%`** (`n = 27.420` vụ).
 
 ### Các biểu đồ trực quan hóa chính
 
-Dự án tạo ra các biểu đồ nhằm hỗ trợ trình bày và làm rõ những kết quả phân tích:
+Dự án tạo ra 5 biểu đồ PNG (≥ 150 dpi) trong `ket_qua/hinh/` nhằm hỗ trợ trình bày và làm rõ những kết quả phân tích:
 
-1. Phân phối mức độ nghiêm trọng của tai nạn.
-2. Xu hướng mức độ nghiêm trọng của tai nạn theo thời gian.
-3. Tỷ lệ tai nạn chết người và nghiêm trọng theo loại đường.
-4. Mức độ nghiêm trọng của tai nạn theo loại phương tiện và nhóm tuổi phương tiện.
-5. Mức độ nghiêm trọng của tai nạn theo tình trạng mặt đường và điều kiện thời tiết.
-6. Mối quan hệ giữa tuổi đời phương tiện và mức độ nghiêm trọng của tai nạn theo từng loại đường.
+1. `h1_to_hop_tuoi_xe_va_loai_duong.png`: Bản đồ nhiệt tỷ lệ KSI theo tổ hợp nhóm tuổi xe × loại đường.
+2. `h2_loai_duong_va_khung_gio.png`: Tỷ lệ KSI theo 3 loại đường phổ biến và 4 khung giờ trong ngày.
+3. `h3_nhom_phuong_tien.png`: So sánh tỷ lệ KSI giữa các nhóm phương tiện kèm đường trung bình chung.
+4. `h4_dieu_kien_moi_truong.png`: So sánh tỷ lệ KSI theo các điều kiện thời tiết.
+5. `h5_xu_huong_theo_nam.png`: Xu hướng số vụ khớp và tỷ lệ KSI qua các năm 2005–2016.
 
 Tất cả các kết quả định lượng trong phần này phải thống nhất với file `ket_qua/tom_tat.json`, báo cáo cuối kỳ và bài thuyết trình.
 
 ---
 
-## 8. Môi trường thực thi
+## Moi truong
 
 | Thành phần | Phiên bản |
 |---|---|
-| Python | Python 3.12.10 |
+| Python | Python 3.12.10 / 3.15.0 |
 | Hệ điều hành | Windows 11 |
+| Thư viện lõi | `pandas==3.1.2`, `numpy==2.5.5`, `matplotlib==3.11.2`, `PyYAML==6.0.5`, `pytest==9.2.0` |
 
-Các thư viện phụ thuộc được khai báo trong file `requirements.txt`.
+Các thư viện phụ thuộc đầy đủ được ghim phiên bản bằng `==` trong file `requirements.txt`.

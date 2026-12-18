@@ -1,23 +1,41 @@
+# Du lieu tho va du lieu sinh ra
+data/*
+!data/raw/
+data/raw/*
+!data/raw/CACH_LAY_DU_LIEU.md
+!data/external/
+data/external/*
+!data/external/.gitkeep
+!data/interim/
+data/interim/*
+!data/interim/.gitkeep
+!data/processed/
+data/processed/*
+!data/processed/.gitkeep
 
-# Raw and generated data
-data/
+# Ket qua sinh ra tu ma nguon
+ket_qua/*
+!ket_qua/hinh/
+ket_qua/hinh/*
+!ket_qua/hinh/.gitkeep
+!ket_qua/bang/
+ket_qua/bang/*
+!ket_qua/bang/.gitkeep
 
-# Python virtual environment
+# Moi truong ao Python
 .venv/
+venv/
 
-# Python cache
+# Bo dem Python va kiem thu
 __pycache__/
 *.py[cod]
-
-# Generated results
-ket_qua/
+.pytest_cache/
 
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-# IDE
+# Trinh soan thao va he dieu hanh
 .vscode/
-
-# OS
+.idea/
 .DS_Store
 Thumbs.db

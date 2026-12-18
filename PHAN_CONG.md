@@ -1,5 +1,8 @@
-# Phân công công việc
+# Phân công công việc — Nhóm 19
 
-| Thành viên | Nhiệm vụ | Các commit |
-|---|---|---|
-| | | |
+| MSSV     | Họ tên             | Các mô-đun và lớp phụ trách                                                                                                                                                                                                                                                                                 | Số commit |
+| -------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
+| 24280073 | Phan Đình Khải     | `src/ten_goi/cau_hinh.py` (`CauHinh`), `cau_hinh.yaml`, `src/ten_goi/lop_co_so.py` (`LoiDuAnError`, `BoNapDuLieu`), `src/ten_goi/nap.py` (`NapCSV`, `NapExcel`, `nap_du_lieu`), `tests/test_nap.py`, `notebooks/1.0-khao-sat-ban-dau.ipynb`                                                                 |        10 |
+| 24280095 | Dương Nguyễn Phong | `src/ten_goi/lam_sach.py` (`BoLamSach`, `lam_sach`, `thong_ke_lam_sach`), `tests/test_lam_sach.py`, khung `chay.py` (cấu hình YAML & logging), `tai_lieu/tu_dien_du_lieu.md`                                                                                                                                |        46 |
+| 24280071 | Nguyễn Sanh Huy    | `src/ten_goi/phan_tich.py` (`BoPhanTichTaiNan`, `ThongKeCoBan`, `PhanTichTheoNhomTuoi`, `PhanTichTheoLoaiDuong`, `PhanTichTheoThoiGian`, `PhanTichMoiTruong`, `PhanTichTheoLoaiXe`, `tong_hop`, `tra_loi_cau_hoi`), `tests/test_phan_tich.py`                                                               |         0 |
+| 24280114 | Đỗ Quang Vũ        | `src/ten_goi/bieu_do.py` (`BangSoLieuBieuDo`, `BoVeBieuDo`, `ve_bieu_do`), `src/ten_goi/__init__.py`, `tests/test_bieu_do.py`, tích hợp `chay.py` & `ket_qua/tom_tat.json`, `README.md`, `PHAN_CONG.md`, `.gitignore`, `requirements.txt`, `data/raw/CACH_LAY_DU_LIEU.md`, ghép `BAO_CAO.pdf` & `SLIDE.pdf` |        15 |
