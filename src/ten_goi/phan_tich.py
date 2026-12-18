@@ -1,5 +1,18 @@
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
+
+from .lop_co_so import (
+    DuLieuRongError,
+    ThieuCotError,
+    LoiPhanTichError,
+    GiaTriThieuToanBoError,
+    PhanTichDuLieu,
+)
 
 class ThongKeCoBan:
     """Thực hiện các phép thống kê cơ bản trên dữ liệu."""
@@ -65,9 +78,120 @@ class PhanTichKetHop:
         pass
 
 
-def tong_hop(du_lieu, cot_nhom):
-    """Tổng hợp số vụ tai nạn và tỷ lệ theo nhóm."""
-    pass
+def tong_hop(
+    du_lieu: pd.DataFrame,
+    cot_nhom: str | list[str]
+) -> pd.DataFrame:
+    """Tong hop so vu tai nan va ty le nghiem trong theo nhom.
+
+    Tham so:
+        du_lieu: Bang du lieu dau vao.
+        cot_nhom: Ten cot hoac danh sach cot phan nhom.
+
+    Tra ve:
+        DataFrame chua cac chi tieu thong ke theo nhom.
+
+    Ngoai le:
+        DuLieuRongError: Du lieu rong.
+        ThieuCotError: Thieu cot bat buoc.
+        LoiPhanTichError: Tham so khong hop le.
+    """
+
+    if not isinstance(du_lieu, pd.DataFrame):
+        raise LoiPhanTichError(
+            "Du lieu dau vao phai la DataFrame."
+        )
+
+    if du_lieu.empty:
+        raise DuLieuRongError("Du lieu phan tich rong.")
+
+    if isinstance(cot_nhom, str):
+        cot_nhom = [cot_nhom]
+
+    if not isinstance(cot_nhom, list) or not cot_nhom:
+        raise LoiPhanTichError(
+            "Danh sach cot nhom khong hop le."
+        )
+
+    cot_bat_buoc = [
+        "Accident_Index",
+        "Accident_Severity",
+        *cot_nhom
+    ]
+
+    cot_thieu = [
+        cot for cot in cot_bat_buoc
+        if cot not in du_lieu.columns
+    ]
+
+    if cot_thieu:
+        raise ThieuCotError(
+            f"Thieu cot bat buoc: {cot_thieu}"
+        )
+
+    df = du_lieu.copy()
+
+    # Chi su dung cac muc do tai nan hop le.
+    df = df[
+        df["Accident_Severity"].isin(
+            ["Fatal", "Serious", "Slight"]
+        )
+    ].copy()
+
+    if df.empty:
+        raise DuLieuRongError(
+            "Khong co vu tai nan hop le."
+        )
+
+    # Tao bien nhi phan bang NumPy.
+    df["la_nghiem_trong"] = np.where(
+        df["Accident_Severity"].isin(
+            ["Fatal", "Serious"]
+        ),
+        1,
+        0
+    ).astype(np.int8)
+
+    # Moi vu chi duoc dem mot lan trong cung mot nhom.
+    khoa = list(dict.fromkeys(
+        ["Accident_Index", *cot_nhom]
+    ))
+
+    cap_vu = df.drop_duplicates(subset=khoa)
+
+    bang = (
+        cap_vu.groupby(
+            cot_nhom,
+            dropna=False,
+            observed=True
+        )
+        .agg(
+            so_vu=("Accident_Index", "size"),
+            so_vu_nghiem_trong=(
+                "la_nghiem_trong", "sum"
+            )
+        )
+        .reset_index()
+    )
+
+    # Tinh ty le KSI bang NumPy.
+    so_vu = bang["so_vu"].to_numpy(dtype=float)
+
+    so_nghiem_trong = bang[
+        "so_vu_nghiem_trong"
+    ].to_numpy(dtype=float)
+
+    bang["ty_le_vu_nghiem_trong_pct"] = np.round(
+        np.divide(
+            so_nghiem_trong,
+            so_vu,
+            out=np.zeros_like(so_vu),
+            where=so_vu > 0
+        ) * 100,
+        4
+    )
+
+    return bang
 
 
 
