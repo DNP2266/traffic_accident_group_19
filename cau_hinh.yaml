@@ -264,6 +264,7 @@ phan_tich:
     "Sang (06-11h)": [6, 11]
     "Chieu (12-17h)": [12, 17]
     "Toi (18-23h)": [18, 23]
+  so_gio_cao_diem_tap_trung: 4
   top_loai_duong: 5
   top_loai_phuong_tien: 7
   gia_tri_loai_tru_xep_hang:

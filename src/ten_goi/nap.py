@@ -182,7 +182,7 @@ class NapExcel(BoNapTep):
             ) from loi
 
 
-def nap_du_lieu(duong_dan: str | Path,ma_hoa: Iterable[str] = MA_HOA_MAC_DINH) -> pd.DataFrame:
+def nap_du_lieu(duong_dan: str | Path, ma_hoa: Iterable[str] = MA_HOA_MAC_DINH) -> pd.DataFrame:
     """Nap du lieu tu tep CSV hoac Excel theo duoi tep.
 
     Tham so:
