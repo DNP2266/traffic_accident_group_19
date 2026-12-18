@@ -198,3 +198,20 @@ def test_ve_bieu_do_tuong_thich_cot_gio_dt_time(tmp_path: Path) -> None:
     assert bo_ve.dpi == 150
     assert "BoVeBieuDo" in repr(bo_ve)
     assert plt.get_fignums() == []
+
+
+def test_ve_bieu_do_tuong_thich_cot_nam_sau_ghep(tmp_path: Path) -> None:
+    """Kiem tra tuong thich cot Year_tai_nan / Year_phuong_tien sau merge chay.py."""
+    plt.switch_backend("Agg")
+    df_ghep = _tao_bang_mau_bieu_do().rename(columns={"Year": "Year_tai_nan"})
+    df_ghep["Year_phuong_tien"] = df_ghep["Year_tai_nan"]
+
+    assert BangSoLieuBieuDo.tim_cot_nam(df_ghep) == "Year_tai_nan"
+    cac_tep = ve_bieu_do(df_ghep, tmp_path / "hinh_sau_ghep")
+    assert len(cac_tep) == 5
+    assert plt.get_fignums() == []
+
+    df_khong_nam = df_ghep.drop(columns=["Year_tai_nan", "Year_phuong_tien"])
+    assert BangSoLieuBieuDo.tim_cot_nam(df_khong_nam) is None
+    with pytest.raises(ThieuCotError):
+        ve_bieu_do(df_khong_nam, tmp_path / "hinh_thieu_nam")

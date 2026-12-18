@@ -26,6 +26,12 @@ COT_BAT_BUOC: tuple[str, ...] = (
     "Year",
 )
 
+TEN_COT_NAM_HOP_LE: tuple[str, ...] = (
+    "Year",
+    "Year_tai_nan",
+    "Year_phuong_tien",
+)
+
 NHAN_THIEU_AN: set[str] = {
     "",
     "-1",
@@ -102,22 +108,47 @@ class BangSoLieuBieuDo:
         if df.empty:
             raise DuLieuRongError("Bang du lieu rong, khong the ve bieu do.")
 
-        cot_thieu = [cot for cot in COT_BAT_BUOC if cot not in df.columns]
+        cot_nam = self.tim_cot_nam(df)
+        cot_can_kiem = [
+            cot_nam if (cot == "Year" and cot_nam is not None) else cot
+            for cot in COT_BAT_BUOC
+        ]
+
+        cot_thieu = [cot for cot in cot_can_kiem if cot not in df.columns]
         if cot_thieu:
             raise ThieuCotError(
                 f"Thieu cot bat buoc cho bieu do: {', '.join(cot_thieu)}."
             )
 
-        for cot in COT_BAT_BUOC:
+        for cot in cot_can_kiem:
             if df[cot].isna().all():
                 raise GiaTriThieuToanBoError(
                     f"Cot '{cot}' toan gia tri thieu, khong the ve bieu do."
                 )
 
+        self._cot_nam = cot_nam if cot_nam is not None else "Year"
         self._df = self._chuan_bi_bang(df)
         self._df_cap_vu = self._df.drop_duplicates(
             subset=["Accident_Index"]
         ).copy()
+
+    @staticmethod
+    def tim_cot_nam(df: pd.DataFrame) -> str | None:
+        """Tim ten cot nam hop le trong bang du lieu sau khi ghep nguon.
+
+        Tham so:
+            df: Bang du lieu tai nan da ghep thong tin phuong tien.
+
+        Tra ve:
+            Ten cot nam dau tien tim thay trong TEN_COT_NAM_HOP_LE, hoac None.
+
+        Ngoai le:
+            Khong phat sinh ngoai le nghiep vu.
+        """
+        for ten_cot in TEN_COT_NAM_HOP_LE:
+            if ten_cot in df.columns:
+                return ten_cot
+        return None
 
     @staticmethod
     def trich_gio(cot_thoi_gian: pd.Series) -> pd.Series:
@@ -237,7 +268,9 @@ class BangSoLieuBieuDo:
         ban_sao["nhom_thoi_tiet"] = ban_sao["Weather_Conditions"].map(
             self.chuan_hoa_thoi_tiet
         )
-        ban_sao["nam_so"] = pd.to_numeric(ban_sao["Year"], errors="coerce")
+        ban_sao["nam_so"] = pd.to_numeric(
+            ban_sao[self._cot_nam], errors="coerce"
+        )
         return ban_sao
 
     @property
