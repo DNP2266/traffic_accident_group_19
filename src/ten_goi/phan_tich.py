@@ -45,6 +45,58 @@ class ThongKeCoBan:
         return df.groupby(cot_nhom)[cot_tinh_toan].agg(
             ['count', 'mean', 'median', 'min', 'max']
         )
+    
+    @staticmethod
+    def tinh_ty_le_nghiem_trong(
+        du_lieu: pd.Series
+    ) -> float:
+        """Tinh ty le tai nan nghiem trong bang NumPy."""
+
+        mang = pd.to_numeric(
+            du_lieu,
+            errors="coerce"
+        ).to_numpy(dtype=float)
+
+        mang = mang[~np.isnan(mang)]
+
+        if mang.size == 0:
+            raise DuLieuRongError(
+                "Khong co du lieu hop le."
+            )
+
+        if not np.isin(mang, [0, 1]).all():
+            raise LoiPhanTichError(
+                "Du lieu phai chi gom 0 va 1."
+            )
+
+        return round(float(np.mean(mang) * 100), 4)
+
+    @staticmethod
+    def tom_tat_phan_bo(
+        du_lieu: pd.Series
+    ) -> dict:
+        """Tinh cac chi so thong ke mo ta bang NumPy."""
+
+        mang = pd.to_numeric(
+            du_lieu,
+            errors="coerce"
+        ).to_numpy(dtype=float)
+
+        mang = mang[np.isfinite(mang)]
+
+        if mang.size == 0:
+            raise DuLieuRongError(
+                "Khong co du lieu hop le."
+            )
+
+        return {
+            "so_quan_sat": int(mang.size),
+            "trung_binh": float(np.mean(mang)),
+            "trung_vi": float(np.median(mang)),
+            "nho_nhat": float(np.min(mang)),
+            "lon_nhat": float(np.max(mang)),
+            "do_lech_chuan": float(np.std(mang))
+        }
 
 
 class PhanTichTaiNan:
