@@ -205,17 +205,129 @@ class PhanTichTaiNan:
         return self._theo_thoi_gian.theo_nam(df)
 
 class PhanTichKetHop:
-    def phan_tich_cheo(self, df, cot_1, cot_2):
-        pass
+    """Phan tich ket hop nhieu yeu to lien quan den tai nan."""
 
-    def phan_tich_tuoi_xe_loai_duong(self, df):
-        pass
+    def __init__(
+        self,
+        nguong_mau: int = 30
+    ) -> None:
 
-    def tim_nhom_cao_nhat(self, df):
-        pass
+        self._ty_le = PhanTichTyLeNghiemTrong(
+            nguong_mau
+        )
 
-    def so_sanh_ty_le(self, df, cot_nhom):
-        pass
+        self._theo_tuoi = PhanTichTheoNhomTuoi()
+        self._theo_duong = PhanTichTheoLoaiDuong()
+
+    def phan_tich_cheo(
+        self,
+        df: pd.DataFrame,
+        cot_1: str,
+        cot_2: str
+    ) -> pd.DataFrame:
+        """Tinh ty le KSI theo hai yeu to ket hop."""
+
+        if cot_1 == cot_2:
+            raise LoiPhanTichError(
+                "Hai cot phan tich phai khac nhau."
+            )
+
+        return tong_hop(
+            df,
+            [cot_1, cot_2]
+        )
+
+    def phan_tich_tuoi_xe_loai_duong(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich ket hop tuoi xe va loai duong."""
+
+        du_lieu = (
+            self._theo_tuoi.tao_nhom_tuoi(df)
+        )
+
+        du_lieu = (
+            self._theo_duong.chuan_hoa_loai_duong(
+                du_lieu
+            )
+        )
+
+        return self.phan_tich_cheo(
+            du_lieu,
+            "nhom_tuoi_xe",
+            "nhom_loai_duong"
+        )
+
+    def tim_nhom_cao_nhat(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Tim to hop co KSI cao nhat va du nguong mau."""
+
+        return self._ty_le.ty_le_cao_nhat(df)
+
+    def so_sanh_ty_le(
+        self,
+        df: pd.DataFrame,
+        cot_nhom: str | list[str]
+    ) -> pd.DataFrame:
+        """So sanh KSI tung nhom voi KSI chung."""
+
+        bang = tong_hop(
+            df,
+            cot_nhom
+        )
+
+        du_lieu = df.loc[
+            df["Accident_Severity"].isin(
+                ["Fatal", "Serious", "Slight"]
+            ),
+            [
+                "Accident_Index",
+                "Accident_Severity"
+            ]
+        ].drop_duplicates()
+
+        if du_lieu["Accident_Index"].isna().any():
+            raise LoiPhanTichError(
+                "Khoa tai nan co gia tri thieu."
+            )
+
+        if du_lieu["Accident_Index"].duplicated().any():
+            raise LoiPhanTichError(
+                "Mot tai nan co nhieu muc do khac nhau."
+            )
+
+        la_nghiem_trong = (
+            du_lieu["Accident_Severity"]
+            .isin(["Fatal", "Serious"])
+            .astype("int8")
+        )
+
+        ty_le_chung = (
+            ThongKeCoBan.tinh_ty_le_nghiem_trong(
+                la_nghiem_trong
+            )
+        )
+
+        ket_qua = (
+            self._ty_le.so_sanh_voi_trung_binh(
+                bang,
+                ty_le_chung
+            )
+        )
+
+        ket_qua["ty_le_chung_pct"] = ty_le_chung
+
+        return ket_qua
+
+    def __repr__(self) -> str:
+
+        return (
+            f"PhanTichKetHop("
+            f"nguong_mau={self._ty_le.nguong_mau})"
+        )
 
 
 def tong_hop(
