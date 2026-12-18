@@ -100,21 +100,109 @@ class ThongKeCoBan:
 
 
 class PhanTichTaiNan:
-    def phan_bo_muc_do(self, df):
-        pass
+    """Phan tich tong quan cac dac diem tai nan."""
 
-    def phan_tich_theo_tuoi_xe(self, df):
-        pass
+    def __init__(self) -> None:
+        self._theo_tuoi = PhanTichTheoNhomTuoi()
+        self._theo_duong = PhanTichTheoLoaiDuong()
+        self._theo_thoi_gian = PhanTichTheoThoiGian()
 
-    def phan_tich_theo_loai_duong(self, df):
-        pass
+    def phan_bo_muc_do(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Thong ke so vu theo muc do nghiem trong."""
 
-    def phan_tich_theo_khu_vuc(self, df):
-        pass
+        if df.empty:
+            raise DuLieuRongError(
+                "Du lieu tai nan rong."
+            )
 
-    def phan_tich_theo_nam(self, df):
-        pass
+        cot_bat_buoc = [
+            "Accident_Index",
+            "Accident_Severity"
+        ]
 
+        cot_thieu = [
+            cot for cot in cot_bat_buoc
+            if cot not in df.columns
+        ]
+
+        if cot_thieu:
+            raise ThieuCotError(
+                f"Thieu cot: {cot_thieu}"
+            )
+
+        du_lieu = df.loc[
+            df["Accident_Severity"].isin(
+                ["Fatal", "Serious", "Slight"]
+            ),
+            cot_bat_buoc
+        ].drop_duplicates()
+
+        if du_lieu.empty:
+            raise GiaTriThieuToanBoError(
+                "Khong co muc do tai nan hop le."
+            )
+
+        if du_lieu["Accident_Index"].isna().any():
+            raise LoiPhanTichError(
+                "Khoa tai nan co gia tri thieu."
+            )
+
+        if du_lieu["Accident_Index"].duplicated().any():
+            raise LoiPhanTichError(
+                "Mot tai nan co nhieu muc do khac nhau."
+            )
+
+        bang = (
+            du_lieu.groupby("Accident_Severity")
+            .size()
+            .reindex(
+                ["Fatal", "Serious", "Slight"],
+                fill_value=0
+            )
+            .reset_index(name="so_vu")
+        )
+
+        bang["ty_le_phan_tram"] = (
+            bang["so_vu"]
+            / bang["so_vu"].sum() * 100
+        ).round(4)
+
+        return bang
+
+    def phan_tich_theo_tuoi_xe(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich KSI theo nhom tuoi xe."""
+
+        return self._theo_tuoi.phan_tich(df)
+
+    def phan_tich_theo_loai_duong(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich KSI theo loai duong."""
+
+        return self._theo_duong.phan_tich(df)
+
+    def phan_tich_theo_khu_vuc(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich KSI theo khu vuc."""
+
+        return self._theo_duong.theo_khu_vuc(df)
+
+    def phan_tich_theo_nam(
+        self,
+        df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Phan tich xu huong KSI theo nam."""
+
+        return self._theo_thoi_gian.theo_nam(df)
 
 class PhanTichKetHop:
     def phan_tich_cheo(self, df, cot_1, cot_2):
