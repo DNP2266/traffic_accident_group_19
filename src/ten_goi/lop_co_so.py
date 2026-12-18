@@ -1,6 +1,7 @@
 """Cac lop co so, giao dien va ngoai le dung chung cho goi du lieu."""
 
 from abc import ABC, abstractmethod
+from typing import Any
 
 
 class LoiDuAnError(Exception):
@@ -43,57 +44,15 @@ class BoNapDuLieu(ABC):
     """Giao dien co so cho cac lop doc mot dinh dang du lieu."""
 
     @abstractmethod
-    def doc(self):
-        """Doc du lieu va tra ve DataFrame."""
-        pass
+    def doc(self) -> Any:
+        """Doc du lieu tu nguon va tra ve bang du lieu.
 
+        Tham so:
+            Khong co tham so bo sung.
 
-class BuocLamSach(ABC):
-    """Giao dien co so cho tung buoc trong pipeline lam sach."""
+        Tra ve:
+            Bang du lieu (DataFrame) doc duoc tu nguon.
 
-    @property
-    @abstractmethod
-    def ten_buoc(self):
-        """Tra ve ten dinh danh cua buoc lam sach."""
-        pass
-
-    @abstractmethod
-    def ap_dung(self, du_lieu):
-        """Ap dung buoc lam sach va tra ve du lieu da xu ly."""
-        pass
-
-
-class XuLyDuLieu(ABC):
-    """Lớp cơ sở cho các thao tác xử lý dữ liệu."""
-
-    @abstractmethod
-    def thuc_hien(self):
-        """Thực hiện thao tác xử lý dữ liệu."""
-        pass
-
-
-class DocDuLieu(XuLyDuLieu):
-    """Lớp cơ sở cho các thao tác đọc dữ liệu."""
-
-    @abstractmethod
-    def doc(self, duong_dan):
-        """Đọc dữ liệu từ nguồn."""
-        pass
-
-
-class LamSachDuLieu(XuLyDuLieu):
-    """Lớp cơ sở cho các thao tác làm sạch dữ liệu."""
-
-    @abstractmethod
-    def lam_sach(self, du_lieu):
-        """Làm sạch dữ liệu đầu vào."""
-        pass
-
-
-class PhanTichDuLieu(XuLyDuLieu):
-    """Lớp cơ sở cho các thao tác phân tích dữ liệu."""
-
-    @abstractmethod
-    def phan_tich(self, du_lieu):
-        """Phân tích dữ liệu đầu vào."""
-        pass
+        Ngoai le:
+            LoiNapDuLieuError: Khi khong the doc du lieu tu nguon.
+        """
