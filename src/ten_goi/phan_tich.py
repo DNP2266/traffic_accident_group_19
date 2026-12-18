@@ -1,57 +1,142 @@
+"""Mo-dun phan tich thong ke va tra loi cau hoi nghien cuu tai nan giao thong."""
+
 from __future__ import annotations
 
 import csv
 from pathlib import Path
 
-import pandas as pd
 import numpy as np
-from .bieu_do import (BangSoLieuBieuDo, THU_TU_TUOI_XE, THU_TU_KHUNG_GIO, BANG_LOAI_DUONG)
+import pandas as pd
 
+from .bieu_do import (
+    BANG_LOAI_DUONG,
+    BangSoLieuBieuDo,
+    THU_TU_KHUNG_GIO,
+    THU_TU_TUOI_XE,
+)
 from .lop_co_so import (
     DuLieuRongError,
-    ThieuCotError,
-    LoiPhanTichError,
     GiaTriThieuToanBoError,
+    LoiPhanTichError,
     PhanTichDuLieu,
+    ThieuCotError,
 )
 
-class ThongKeCoBan:
-    """Thực hiện các phép thống kê cơ bản trên dữ liệu."""
 
-    def thong_ke_mo_ta(self, df, cac_cot=None):
-        """Thống kê mô tả các cột số."""
+class ThongKeCoBan:
+    """Thuc hien cac phep thong ke co ban tren du lieu."""
+
+    def thong_ke_mo_ta(self, df: pd.DataFrame, cac_cot: list[str] | None = None) -> pd.DataFrame:
+        """Thong ke mo ta cac cot so trong DataFrame.
+
+        Tham so:
+            df: Bang du lieu dau vao.
+            cac_cot: Danh sach cot can thong ke; None de chon tat ca cot so.
+
+        Tra ve:
+            DataFrame chua bang describe() cho cac cot duoc chon.
+
+        Ngoai le:
+            KeyError: Khi ten cot trong cac_cot khong ton tai trong df.
+        """
         if cac_cot is None:
             cac_cot = df.select_dtypes(include='number').columns
 
         return df[cac_cot].describe()
 
-    def dem_gia_tri(self, df, cot):
-        """Đếm số lần xuất hiện của từng giá trị."""
+    def dem_gia_tri(self, df: pd.DataFrame, cot: str) -> pd.Series:
+        """Dem so lan xuat hien cua tung gia tri trong mot cot.
+
+        Tham so:
+            df: Bang du lieu dau vao.
+            cot: Ten cot can dem tan suat.
+
+        Tra ve:
+            Series chua tan suat giam dan cua tung gia tri.
+
+        Ngoai le:
+            KeyError: Khi cot khong ton tai trong df.
+        """
         return df[cot].value_counts()
 
-    def tinh_trung_binh(self, df, cot):
-        """Tính giá trị trung bình."""
+    def tinh_trung_binh(self, df: pd.DataFrame, cot: str) -> float:
+        """Tinh gia tri trung binh cua mot cot so.
+
+        Tham so:
+            df: Bang du lieu dau vao.
+            cot: Ten cot so can tinh trung binh.
+
+        Tra ve:
+            Gia tri trung binh cua cot.
+
+        Ngoai le:
+            KeyError: Khi cot khong ton tai trong df.
+        """
         return df[cot].mean()
 
-    def tinh_trung_vi(self, df, cot):
-        """Tính trung vị."""
+    def tinh_trung_vi(self, df: pd.DataFrame, cot: str,) -> float:
+        """Tinh trung vi cua mot cot so.
+
+        Tham so:
+            df: Bang du lieu dau vao.
+            cot: Ten cot so can tinh trung vi.
+
+        Tra ve:
+            Gia tri trung vi cua cot.
+
+        Ngoai le:
+            KeyError: Khi cot khong ton tai trong df.
+        """
         return df[cot].median()
 
-    def tinh_do_lech_chuan(self, df, cot):
-        """Tính độ lệch chuẩn."""
+    def tinh_do_lech_chuan(self, df: pd.DataFrame,cot: str) -> float:
+        """Tinh do lech chuan cua mot cot so.
+
+        Tham so:
+            df: Bang du lieu dau vao.
+            cot: Ten cot so can tinh do lech chuan.
+
+        Tra ve:
+            Gia tri do lech chuan cua cot.
+
+        Ngoai le:
+            KeyError: Khi cot khong ton tai trong df.
+        """
         return df[cot].std()
 
-    def thong_ke_nhom(self, df, cot_nhom, cot_tinh_toan):
-        """Thống kê dữ liệu theo từng nhóm."""
+    def thong_ke_nhom(self, df: pd.DataFrame, cot_nhom: str | list[str], 
+                    cot_tinh_toan: str) -> pd.DataFrame:
+        """Thong ke du lieu mot cot so theo tung nhom.
+
+        Tham so:
+            df: Bang du lieu dau vao.
+            cot_nhom: Ten cot hoac danh sach cot dung de nhom.
+            cot_tinh_toan: Ten cot so can tinh cac chi so tong hop.
+
+        Tra ve:
+            DataFrame chua count, mean, median, min, max theo tung nhom.
+
+        Ngoai le:
+            KeyError: Khi cot_nhom hoac cot_tinh_toan khong ton tai.
+        """
         return df.groupby(cot_nhom)[cot_tinh_toan].agg(
             ['count', 'mean', 'median', 'min', 'max']
         )
-    
+
     @staticmethod
-    def tinh_ty_le_nghiem_trong(
-        du_lieu: pd.Series
-    ) -> float:
-        """Tinh ty le tai nan nghiem trong bang NumPy."""
+    def tinh_ty_le_nghiem_trong(du_lieu: pd.Series) -> float:
+        """Tinh ty le tai nan nghiem trong (%) bang NumPy.
+
+        Tham so:
+            du_lieu: Series nhi phan gom gia tri 0 va 1 (co the chua NaN).
+
+        Tra ve:
+            Ty le phan tram gia tri 1, lam tron 4 chu so thap phan.
+
+        Ngoai le:
+            DuLieuRongError: Khi khong co gia tri hop le sau khi loai NaN.
+            LoiPhanTichError: Khi du lieu chua gia tri ngoai tap {0, 1}.
+        """
 
         mang = pd.to_numeric(
             du_lieu,
@@ -73,10 +158,19 @@ class ThongKeCoBan:
         return round(float(np.mean(mang) * 100), 4)
 
     @staticmethod
-    def tom_tat_phan_bo(
-        du_lieu: pd.Series
-    ) -> dict:
-        """Tinh cac chi so thong ke mo ta bang NumPy."""
+    def tom_tat_phan_bo(du_lieu: pd.Series) -> dict[str, int | float]:
+        """Tinh cac chi so thong ke mo ta phan bo bang NumPy.
+
+        Tham so:
+            du_lieu: Series gia tri so can tom tat phan bo.
+
+        Tra ve:
+            Tu dien gom so_quan_sat, trung_binh, trung_vi, nho_nhat,
+            lon_nhat va do_lech_chuan.
+
+        Ngoai le:
+            DuLieuRongError: Khi khong co gia tri so huu han hop le.
+        """
 
         mang = pd.to_numeric(
             du_lieu,
@@ -104,15 +198,27 @@ class PhanTichTaiNan:
     """Phan tich tong quan cac dac diem tai nan."""
 
     def __init__(self) -> None:
+        """Khoi tao cac bo phan tich thanh phan theo tuoi, duong va thoi gian."""
         self._theo_tuoi = PhanTichTheoNhomTuoi()
         self._theo_duong = PhanTichTheoLoaiDuong()
         self._theo_thoi_gian = PhanTichTheoThoiGian()
 
-    def phan_bo_muc_do(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Thong ke so vu theo muc do nghiem trong."""
+    def phan_bo_muc_do(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Thong ke so vu va ty le phan tram theo muc do nghiem trong.
+
+        Tham so:
+            df: Bang du lieu chua Accident_Index va Accident_Severity.
+
+        Tra ve:
+            DataFrame gom 3 muc Fatal, Serious, Slight voi so_vu va
+            ty_le_phan_tram.
+
+        Ngoai le:
+            DuLieuRongError: Khi DataFrame dau vao rong.
+            ThieuCotError: Khi thieu Accident_Index hoac Accident_Severity.
+            GiaTriThieuToanBoError: Khi khong co gia tri muc do hop le.
+            LoiPhanTichError: Khi khoa tai nan thieu hoac mau thuan muc do.
+        """
 
         if df.empty:
             raise DuLieuRongError(
@@ -173,45 +279,80 @@ class PhanTichTaiNan:
 
         return bang
 
-    def phan_tich_theo_tuoi_xe(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich KSI theo nhom tuoi xe."""
+    def phan_tich_theo_tuoi_xe(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ty le KSI theo nhom tuoi phuong tien.
+
+        Tham so:
+            df: Bang du lieu tai nan co cot Age_of_Vehicle.
+
+        Tra ve:
+            DataFrame tong hop so vu va ty le KSI theo nhom_tuoi_xe.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         return self._theo_tuoi.phan_tich(df)
 
-    def phan_tich_theo_loai_duong(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich KSI theo loai duong."""
+    def phan_tich_theo_loai_duong(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ty le KSI theo loai duong da chuan hoa.
+
+        Tham so:
+            df: Bang du lieu tai nan co cot Road_Type.
+
+        Tra ve:
+            DataFrame tong hop so vu va ty le KSI theo nhom_loai_duong.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         return self._theo_duong.phan_tich(df)
 
-    def phan_tich_theo_khu_vuc(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich KSI theo khu vuc."""
+    def phan_tich_theo_khu_vuc(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ty le KSI theo khu vuc thanh thi va nong thon.
+
+        Tham so:
+            df: Bang du lieu tai nan co cot Urban_or_Rural_Area.
+
+        Tra ve:
+            DataFrame tong hop so vu va ty le KSI theo Urban_or_Rural_Area.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot Urban_or_Rural_Area hoac cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         return self._theo_duong.theo_khu_vuc(df)
 
-    def phan_tich_theo_nam(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich xu huong KSI theo nam."""
+    def phan_tich_theo_nam(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich xu huong ty le KSI theo nam (2005-2016).
+
+        Tham so:
+            df: Bang du lieu tai nan co cot Year hoac Date.
+
+        Tra ve:
+            DataFrame tong hop so vu va ty le KSI tang dan theo Year.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu ca Year lan Date.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         return self._theo_thoi_gian.theo_nam(df)
+
 
 class PhanTichKetHop:
     """Phan tich ket hop nhieu yeu to lien quan den tai nan."""
 
-    def __init__(
-        self,
-        nguong_mau: int = 30
-    ) -> None:
+    def __init__(self, nguong_mau: int = 30) -> None:
+        """Khoi tao bo phan tich ket hop voi nguong mau toi thieu."""
 
         self._ty_le = PhanTichTyLeNghiemTrong(
             nguong_mau
@@ -220,13 +361,22 @@ class PhanTichKetHop:
         self._theo_tuoi = PhanTichTheoNhomTuoi()
         self._theo_duong = PhanTichTheoLoaiDuong()
 
-    def phan_tich_cheo(
-        self,
-        df: pd.DataFrame,
-        cot_1: str,
-        cot_2: str
-    ) -> pd.DataFrame:
-        """Tinh ty le KSI theo hai yeu to ket hop."""
+    def phan_tich_cheo(self, df: pd.DataFrame, cot_1: str, cot_2: str) -> pd.DataFrame:
+        """Tinh ty le KSI theo hai yeu to ket hop.
+
+        Tham so:
+            df: Bang du lieu dau vao.
+            cot_1: Ten cot phan nhom thu nhat.
+            cot_2: Ten cot phan nhom thu hai (phai khac cot_1).
+
+        Tra ve:
+            DataFrame tong hop cap vu va cap xe theo [cot_1, cot_2].
+
+        Ngoai le:
+            LoiPhanTichError: Khi cot_1 trung cot_2 hoac du lieu khong hop le.
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+        """
 
         if cot_1 == cot_2:
             raise LoiPhanTichError(
@@ -238,11 +388,20 @@ class PhanTichKetHop:
             [cot_1, cot_2]
         )
 
-    def phan_tich_tuoi_xe_loai_duong(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich ket hop tuoi xe va loai duong."""
+    def phan_tich_tuoi_xe_loai_duong(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ket hop giua nhom tuoi xe va loai duong.
+
+        Tham so:
+            df: Bang du lieu tai nan co Age_of_Vehicle va Road_Type.
+
+        Tra ve:
+            DataFrame tong hop KSI theo [nhom_tuoi_xe, nhom_loai_duong].
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = (
             self._theo_tuoi.tao_nhom_tuoi(df)
@@ -260,20 +419,37 @@ class PhanTichKetHop:
             "nhom_loai_duong"
         )
 
-    def tim_nhom_cao_nhat(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Tim to hop co KSI cao nhat va du nguong mau."""
+    def tim_nhom_cao_nhat(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tim to hop co ty le KSI cao nhat va dat nguong mau toi thieu.
+
+        Tham so:
+            df: Bang ket qua tong hop chua cot so_vu va ty le KSI.
+
+        Tra ve:
+            DataFrame chua cac dong dat ty le KSI cao nhat du nguong mau.
+
+        Ngoai le:
+            DuLieuRongError: Khi bang ket qua rong.
+            ThieuCotError: Khi thieu cot so_vu hoac cot ty le.
+        """
 
         return self._ty_le.ty_le_cao_nhat(df)
 
-    def so_sanh_ty_le(
-        self,
-        df: pd.DataFrame,
-        cot_nhom: str | list[str]
-    ) -> pd.DataFrame:
-        """So sanh KSI tung nhom voi KSI chung."""
+    def so_sanh_ty_le(self,df: pd.DataFrame,cot_nhom: str | list[str]) -> pd.DataFrame:
+        """So sanh ty le KSI tung nhom voi ty le KSI chung toan bo du lieu.
+
+        Tham so:
+            df: Bang du lieu tai nan dau vao.
+            cot_nhom: Ten cot hoac danh sach cot phan nhom.
+
+        Tra ve:
+            DataFrame bo sung cot chenh_lech_diem_phan_tram va ty_le_chung_pct.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi khoa tai nan thieu hoac mau thuan muc do.
+        """
 
         bang = tong_hop(
             df,
@@ -324,6 +500,7 @@ class PhanTichKetHop:
         return ket_qua
 
     def __repr__(self) -> str:
+        """Tra ve bieu dien chuoi ky thuat cua PhanTichKetHop."""
 
         return (
             f"PhanTichKetHop("
@@ -331,10 +508,7 @@ class PhanTichKetHop:
         )
 
 
-def tong_hop(
-    df: pd.DataFrame,
-    theo: str | list[str]
-) -> pd.DataFrame:
+def tong_hop(df: pd.DataFrame, theo: str | list[str]) -> pd.DataFrame:
     """Tong hop cac chi so tai nan theo nhom.
 
     Tham so:
@@ -567,20 +741,48 @@ class PhanTichTheoNhomTuoi:
 
     @staticmethod
     def tao_nhom_tuoi(df: pd.DataFrame) -> pd.DataFrame:
-        """Chuan hoa theo quy tac bieu do TV4."""
+        """Phan chia tuoi xe thanh 5 nhom dong bo theo quy tac TV4.
+
+        Tham so:
+            df: Bang du lieu chua cot Age_of_Vehicle.
+
+        Tra ve:
+            Ban sao DataFrame co them cot phan loai nhom_tuoi_xe.
+
+        Ngoai le:
+            DuLieuRongError: Khi DataFrame dau vao rong.
+            ThieuCotError: Khi thieu cot Age_of_Vehicle.
+        """
         if df.empty:
             raise DuLieuRongError("Du lieu rong.")
         if "Age_of_Vehicle" not in df:
             raise ThieuCotError("Thieu cot Age_of_Vehicle.")
         ket_qua = df.copy()
-        ket_qua["nhom_tuoi_xe"] = pd.cut(pd.to_numeric(df["Age_of_Vehicle"], errors="coerce").where(lambda x: x.between(0, 50)), [-0.1, 3, 7, 11, 15, 50], labels=THU_TU_TUOI_XE)
+        tuoi_hop_le = pd.to_numeric(
+            df["Age_of_Vehicle"],
+            errors="coerce",
+        ).where(lambda x: x.between(0, 50))
+        ket_qua["nhom_tuoi_xe"] = pd.cut(
+            tuoi_hop_le,
+            [-0.1, 3, 7, 11, 15, 50],
+            labels=THU_TU_TUOI_XE,
+        )
         return ket_qua
 
-    def phan_tich(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Tong hop ty le KSI theo nhom tuoi xe."""
+    def phan_tich(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tong hop ty le KSI theo nhom tuoi xe.
+
+        Tham so:
+            df: Bang du lieu tai nan chua Age_of_Vehicle va cot bat buoc.
+
+        Tra ve:
+            DataFrame tong hop so vu va ty le KSI theo nhom_tuoi_xe.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.tao_nhom_tuoi(df)
 
@@ -589,11 +791,20 @@ class PhanTichTheoNhomTuoi:
             ["nhom_tuoi_xe"]
         )
 
-    def theo_loai_duong(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich ket hop tuoi xe va loai duong."""
+    def theo_loai_duong(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ket hop nhom tuoi xe va loai duong.
+
+        Tham so:
+            df: Bang du lieu chua Age_of_Vehicle va Road_Type (hoac nhom_loai_duong).
+
+        Tra ve:
+            DataFrame tong hop KSI theo [nhom_tuoi_xe, nhom_loai_duong].
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu Age_of_Vehicle, Road_Type hoac cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.tao_nhom_tuoi(df)
 
@@ -624,20 +835,46 @@ class PhanTichTheoLoaiDuong:
 
     @staticmethod
     def chuan_hoa_loai_duong(df: pd.DataFrame) -> pd.DataFrame:
-        """Chuan hoa theo quy tac bieu do TV4."""
+        """Chuan hoa ten loai duong dong bo theo bang anh xa TV4.
+
+        Tham so:
+            df: Bang du lieu chua cot Road_Type.
+
+        Tra ve:
+            Ban sao DataFrame co them cot nhom_loai_duong.
+
+        Ngoai le:
+            DuLieuRongError: Khi DataFrame dau vao rong.
+            ThieuCotError: Khi thieu cot Road_Type.
+        """
         if df.empty:
             raise DuLieuRongError("Du lieu rong.")
         if "Road_Type" not in df:
             raise ThieuCotError("Thieu cot Road_Type.")
         ket_qua = df.copy()
-        ket_qua["nhom_loai_duong"] = df["Road_Type"].astype(str).str.strip().str.lower().map(BANG_LOAI_DUONG)
+        ket_qua["nhom_loai_duong"] = (
+            df["Road_Type"]
+            .astype(str)
+            .str.strip()
+            .str.lower()
+            .map(BANG_LOAI_DUONG)
+        )
         return ket_qua
 
-    def phan_tich(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Tinh ty le KSI theo tung loai duong."""
+    def phan_tich(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tinh ty le KSI theo tung loai duong da chuan hoa.
+
+        Tham so:
+            df: Bang du lieu tai nan chua cot Road_Type.
+
+        Tra ve:
+            DataFrame tong hop so vu va ty le KSI theo nhom_loai_duong.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.chuan_hoa_loai_duong(df)
 
@@ -646,11 +883,20 @@ class PhanTichTheoLoaiDuong:
             ["nhom_loai_duong"]
         )
 
-    def theo_khu_vuc(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich theo khu vuc thanh thi va nong thon."""
+    def theo_khu_vuc(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ty le KSI theo khu vuc thanh thi va nong thon.
+
+        Tham so:
+            df: Bang du lieu tai nan chua cot Urban_or_Rural_Area.
+
+        Tra ve:
+            DataFrame tong hop KSI theo Urban_or_Rural_Area.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu Urban_or_Rural_Area hoac cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         if "Urban_or_Rural_Area" not in df.columns:
             raise ThieuCotError(
@@ -666,10 +912,8 @@ class PhanTichTheoLoaiDuong:
 class PhanTichTyLeNghiemTrong:
     """Phan tich va so sanh ty le tai nan nghiem trong."""
 
-    def __init__(
-        self,
-        nguong_mau: int = 30
-    ) -> None:
+    def __init__(self, nguong_mau: int = 30) -> None:
+        """Khoi tao bo phan tich ty le nghiem trong voi nguong mau toi thieu."""
 
         if (
             isinstance(nguong_mau, bool)
@@ -688,24 +932,43 @@ class PhanTichTyLeNghiemTrong:
 
         return self._nguong_mau
 
-    def theo_nhom(
-        self,
-        df: pd.DataFrame,
-        cot_nhom: str | list[str]
-    ) -> pd.DataFrame:
-        """Tinh ty le KSI theo nhom."""
+    def theo_nhom(self, df: pd.DataFrame,cot_nhom: str | list[str]) -> pd.DataFrame:
+        """Tinh ty le KSI theo mot hoac nhieu cot phan nhom.
+
+        Tham so:
+            df: Bang du lieu tai nan dau vao.
+            cot_nhom: Ten cot hoac danh sach cot phan nhom.
+
+        Tra ve:
+            DataFrame tong hop cap vu va ty le KSI theo cot_nhom.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu hoac tham so khong hop le.
+        """
 
         return tong_hop(
             df,
             cot_nhom
         )
 
-    def ty_le_cao_nhat(
-        self,
-        bang: pd.DataFrame,
-        cot_ty_le: str = "ty_le_vu_nghiem_trong_pct"
-    ) -> pd.DataFrame:
-        """Tim nhom co ty le KSI cao nhat va du nguong mau."""
+    def ty_le_cao_nhat(self, bang: pd.DataFrame,
+                    cot_ty_le: str = "ty_le_vu_nghiem_trong_pct") -> pd.DataFrame:
+        """Tim nhom co ty le KSI cao nhat trong so cac nhom du nguong mau.
+
+        Tham so:
+            bang: DataFrame ket qua tong hop co cot so_vu va cot_ty_le.
+            cot_ty_le: Ten cot ty le KSI dung de xep hang.
+
+        Tra ve:
+            DataFrame chua cac dong dat gia tri cot_ty_le cao nhat (hoac
+            DataFrame rong neu khong co nhom nao dat nguong mau).
+
+        Ngoai le:
+            DuLieuRongError: Khi bang ket qua dau vao rong.
+            ThieuCotError: Khi thieu cot so_vu hoac cot_ty_le.
+        """
 
         if bang.empty:
             raise DuLieuRongError(
@@ -741,12 +1004,21 @@ class PhanTichTyLeNghiemTrong:
             hop_le[cot_ty_le] == ty_le_max
         ].reset_index(drop=True)
 
-    def so_sanh_voi_trung_binh(
-        self,
-        bang: pd.DataFrame,
-        ty_le_chung: float
-    ) -> pd.DataFrame:
-        """So sanh KSI tung nhom voi KSI chung."""
+    def so_sanh_voi_trung_binh(self, bang: pd.DataFrame, ty_le_chung: float) -> pd.DataFrame:
+        """So sanh ty le KSI tung nhom voi ty le KSI chung (diem phan tram).
+
+        Tham so:
+            bang: DataFrame tong hop chua cot ty_le_vu_nghiem_trong_pct.
+            ty_le_chung: Ty le KSI chung toan tap (nam trong [0, 100]).
+
+        Tra ve:
+            Ban sao DataFrame co them cot chenh_lech_diem_phan_tram.
+
+        Ngoai le:
+            DuLieuRongError: Khi bang ket qua rong.
+            ThieuCotError: Khi thieu cot ty_le_vu_nghiem_trong_pct.
+            LoiPhanTichError: Khi ty_le_chung khong huu han hoac ngoai [0, 100].
+        """
 
         if bang.empty:
             raise DuLieuRongError(
@@ -776,18 +1048,31 @@ class PhanTichTyLeNghiemTrong:
         return ket_qua
 
     def __repr__(self) -> str:
+        """Tra ve bieu dien chuoi ky thuat cua PhanTichTyLeNghiemTrong."""
 
         return (
             f"PhanTichTyLeNghiemTrong("
             f"nguong_mau={self._nguong_mau})"
         )
 
+
 class PhanTichTheoThoiGian:
     """Phan tich tai nan theo ngay, nam va khung gio."""
 
     @staticmethod
     def chuan_hoa_khung_gio(df: pd.DataFrame) -> pd.DataFrame:
-        """Uu tien Time theo TV4; Hour la phuong an du phong."""
+        """Chuan hoa gio va 4 khung gio dong bo TV4 (uu tien Time, du phong Hour).
+
+        Tham so:
+            df: Bang du lieu chua cot Time hoac Hour.
+
+        Tra ve:
+            Ban sao DataFrame co them cot gio (Int64) va khung_gio.
+
+        Ngoai le:
+            DuLieuRongError: Khi DataFrame dau vao rong.
+            ThieuCotError: Khi thieu ca hai cot Time va Hour.
+        """
         if df.empty:
             raise DuLieuRongError("Du lieu rong.")
         ket_qua = df.copy()
@@ -799,25 +1084,47 @@ class PhanTichTheoThoiGian:
             raise ThieuCotError("Thieu Time hoac Hour.")
         gio = gio.where(gio.between(0, 23) & (gio % 1 == 0))
         ket_qua["gio"] = gio.astype("Int64")
-        ket_qua["khung_gio"] = pd.cut(gio, [-1, 5, 11, 17, 23], labels=THU_TU_KHUNG_GIO).astype(object)
+        ket_qua["khung_gio"] = pd.cut(
+            gio,
+            [-1, 5, 11, 17, 23],
+            labels=THU_TU_KHUNG_GIO,
+        ).astype(object)
         return ket_qua
 
-    def theo_ngay(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich tai nan theo ngay trong tuan."""
+    def theo_ngay(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ty le KSI theo ngay trong tuan.
+
+        Tham so:
+            df: Bang du lieu tai nan chua cot Day_of_Week.
+
+        Tra ve:
+            DataFrame tong hop KSI theo Day_of_Week.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu Day_of_Week hoac cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         return tong_hop(
             df,
             ["Day_of_Week"]
         )
 
-    def theo_nam(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich xu huong tai nan theo nam."""
+    def theo_nam(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich xu huong so vu va ty le KSI theo nam (2005-2016).
+
+        Tham so:
+            df: Bang du lieu tai nan chua cot Year hoac Date.
+
+        Tra ve:
+            DataFrame tong hop KSI sap xep tang dan theo Year.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong hoac khong co nam 2005-2016.
+            ThieuCotError: Khi thieu ca Year lan Date.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         ket_qua = df.copy()
 
@@ -853,11 +1160,20 @@ class PhanTichTheoThoiGian:
             ["Year"]
         ).sort_values("Year").reset_index(drop=True)
 
-    def theo_khung_gio(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Tinh ty le KSI theo tung khung gio."""
+    def theo_khung_gio(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tinh ty le KSI theo 4 khung gio trong ngay.
+
+        Tham so:
+            df: Bang du lieu tai nan chua cot Time hoac Hour.
+
+        Tra ve:
+            DataFrame tong hop KSI theo khung_gio.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu Time/Hour hoac cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.chuan_hoa_khung_gio(df)
 
@@ -866,11 +1182,20 @@ class PhanTichTheoThoiGian:
             ["khung_gio"]
         )
 
-    def theo_loai_duong_va_khung_gio(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich ket hop loai duong va khung gio."""
+    def theo_loai_duong_va_khung_gio(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ket hop loai duong va khung gio.
+
+        Tham so:
+            df: Bang du lieu tai nan chua Road_Type va Time (hoac Hour).
+
+        Tra ve:
+            DataFrame tong hop KSI theo [nhom_loai_duong, khung_gio].
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.chuan_hoa_khung_gio(df)
 
@@ -893,20 +1218,42 @@ class PhanTichMoiTruong:
 
     @staticmethod
     def chuan_hoa_thoi_tiet(df: pd.DataFrame) -> pd.DataFrame:
-        """Chuan hoa theo quy tac bieu do TV4."""
+        """Chuan hoa dieu kien thoi tiet dong bo theo quy tac TV4.
+
+        Tham so:
+            df: Bang du lieu chua cot Weather_Conditions.
+
+        Tra ve:
+            Ban sao DataFrame co them cot thoi_tiet_chuan.
+
+        Ngoai le:
+            DuLieuRongError: Khi DataFrame dau vao rong.
+            ThieuCotError: Khi thieu cot Weather_Conditions.
+        """
         if df.empty:
             raise DuLieuRongError("Du lieu rong.")
         if "Weather_Conditions" not in df:
             raise ThieuCotError("Thieu cot Weather_Conditions.")
         ket_qua = df.copy()
-        ket_qua["thoi_tiet_chuan"] = df["Weather_Conditions"].map(BangSoLieuBieuDo.chuan_hoa_thoi_tiet)
+        ket_qua["thoi_tiet_chuan"] = df["Weather_Conditions"].map(
+            BangSoLieuBieuDo.chuan_hoa_thoi_tiet
+        )
         return ket_qua
 
     @staticmethod
-    def chuan_hoa_mat_duong(
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Chuan hoa dieu kien be mat duong."""
+    def chuan_hoa_mat_duong(df: pd.DataFrame) -> pd.DataFrame:
+        """Chuan hoa dieu kien be mat duong ve 6 danh muc hop le.
+
+        Tham so:
+            df: Bang du lieu chua cot Road_Surface_Conditions.
+
+        Tra ve:
+            Ban sao DataFrame voi Road_Surface_Conditions da chuan hoa.
+
+        Ngoai le:
+            DuLieuRongError: Khi DataFrame dau vao rong.
+            ThieuCotError: Khi thieu cot Road_Surface_Conditions.
+        """
 
         if df.empty:
             raise DuLieuRongError(
@@ -945,11 +1292,20 @@ class PhanTichMoiTruong:
 
         return ket_qua
 
-    def theo_mat_duong(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Tinh ty le KSI theo dieu kien mat duong."""
+    def theo_mat_duong(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tinh ty le KSI theo dieu kien be mat duong.
+
+        Tham so:
+            df: Bang du lieu tai nan chua cot Road_Surface_Conditions.
+
+        Tra ve:
+            DataFrame tong hop KSI theo Road_Surface_Conditions.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.chuan_hoa_mat_duong(df)
 
@@ -958,11 +1314,20 @@ class PhanTichMoiTruong:
             ["Road_Surface_Conditions"]
         )
 
-    def theo_thoi_tiet(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Tinh ty le KSI theo dieu kien thoi tiet."""
+    def theo_thoi_tiet(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tinh ty le KSI theo dieu kien thoi tiet da chuan hoa.
+
+        Tham so:
+            df: Bang du lieu tai nan chua cot Weather_Conditions.
+
+        Tra ve:
+            DataFrame tong hop KSI theo thoi_tiet_chuan.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.chuan_hoa_thoi_tiet(df)
 
@@ -971,11 +1336,20 @@ class PhanTichMoiTruong:
             ["thoi_tiet_chuan"]
         )
 
-    def ket_hop(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich ket hop thoi tiet va mat duong."""
+    def ket_hop(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ket hop dieu kien thoi tiet va be mat duong.
+
+        Tham so:
+            df: Bang du lieu chua Weather_Conditions va Road_Surface_Conditions.
+
+        Tra ve:
+            DataFrame tong hop KSI theo [thoi_tiet_chuan, Road_Surface_Conditions].
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.chuan_hoa_thoi_tiet(df)
 
@@ -989,25 +1363,48 @@ class PhanTichMoiTruong:
             ]
         )
 
+
 class PhanTichTheoLoaiXe:
     """Phan tich tai nan theo nhom phuong tien."""
 
     @staticmethod
     def chuan_hoa_loai_xe(df: pd.DataFrame) -> pd.DataFrame:
-        """Chuan hoa theo quy tac bieu do TV4."""
+        """Gom nhom loai phuong tien dong bo theo quy tac TV4.
+
+        Tham so:
+            df: Bang du lieu chua cot Vehicle_Type.
+
+        Tra ve:
+            Ban sao DataFrame co them cot nhom_phuong_tien.
+
+        Ngoai le:
+            DuLieuRongError: Khi DataFrame dau vao rong.
+            ThieuCotError: Khi thieu cot Vehicle_Type.
+        """
         if df.empty:
             raise DuLieuRongError("Du lieu rong.")
         if "Vehicle_Type" not in df:
             raise ThieuCotError("Thieu cot Vehicle_Type.")
         ket_qua = df.copy()
-        ket_qua["nhom_phuong_tien"] = df["Vehicle_Type"].map(BangSoLieuBieuDo.gom_nhom_phuong_tien)
+        ket_qua["nhom_phuong_tien"] = df["Vehicle_Type"].map(
+            BangSoLieuBieuDo.gom_nhom_phuong_tien
+        )
         return ket_qua
 
-    def phan_tich(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Tinh ty le KSI theo nhom phuong tien."""
+    def phan_tich(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tinh ty le KSI theo nhom phuong tien.
+
+        Tham so:
+            df: Bang du lieu tai nan chua cot Vehicle_Type.
+
+        Tra ve:
+            DataFrame tong hop KSI theo nhom_phuong_tien.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.chuan_hoa_loai_xe(df)
 
@@ -1016,11 +1413,20 @@ class PhanTichTheoLoaiXe:
             ["nhom_phuong_tien"]
         )
 
-    def tan_suat(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Thong ke so luot phuong tien theo nhom."""
+    def tan_suat(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Thong ke so luot va ty le phan tram phuong tien theo nhom.
+
+        Tham so:
+            df: Bang du lieu chua cot Vehicle_Type (va khoa xe neu co).
+
+        Tra ve:
+            DataFrame gom nhom_phuong_tien, so_luot_phuong_tien va
+            ty_le_phuong_tien_pct.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot Vehicle_Type.
+        """
 
         du_lieu = self.chuan_hoa_loai_xe(df)
 
@@ -1056,11 +1462,20 @@ class PhanTichTheoLoaiXe:
 
         return bang
 
-    def theo_tuoi_xe(
-        self,
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Phan tich ket hop loai xe va nhom tuoi xe."""
+    def theo_tuoi_xe(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Phan tich ket hop nhom phuong tien va nhom tuoi xe.
+
+        Tham so:
+            df: Bang du lieu tai nan chua Vehicle_Type va Age_of_Vehicle.
+
+        Tra ve:
+            DataFrame tong hop KSI theo [nhom_phuong_tien, nhom_tuoi_xe].
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            LoiPhanTichError: Khi du lieu khong hop le.
+        """
 
         du_lieu = self.chuan_hoa_loai_xe(df)
 
@@ -1077,14 +1492,12 @@ class PhanTichTheoLoaiXe:
             ]
         )
 
+
 class BoPhanTichTaiNan(PhanTichDuLieu):
     """Dieu phoi phan tich tai nan theo cap vu va cap xe."""
 
-    def __init__(
-        self,
-        du_lieu: pd.DataFrame,
-        nguong_mau: int = 30
-    ) -> None:
+    def __init__(self, du_lieu: pd.DataFrame, nguong_mau: int = 30) -> None:
+        """Khoi tao bo dieu phoi phan tich va chuan bi du lieu cap vu, cap xe."""
 
         self.thong_ke = ThongKeCoBan()
         self.theo_tuoi = PhanTichTheoNhomTuoi()
@@ -1118,10 +1531,22 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
         self._bang_ket_qua = {}
 
     @staticmethod
-    def chuan_bi_du_lieu(
-        df: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Kiem tra va chuan hoa bang du lieu da ghep."""
+    def chuan_bi_du_lieu(df: pd.DataFrame) -> pd.DataFrame:
+        """Kiem tra toan ven va chuan hoa bang du lieu da ghep (2005-2016).
+
+        Tham so:
+            df: DataFrame da ghep hai nguon tai nan va phuong tien.
+
+        Tra ve:
+            DataFrame da chuan hoa cac cot phan nhom, loc giai doan 2005-2016
+            va bo sung cot nhi phan la_nghiem_trong.
+
+        Ngoai le:
+            LoiPhanTichError: Khi khong phai DataFrame, thieu/trung khoa,
+                muc do sai hoac thong tin cap vu mau thuan.
+            DuLieuRongError: Khi du lieu rong hoac khong co nam 2005-2016.
+            ThieuCotError: Khi thieu bat ky cot bat buoc nao.
+        """
 
         if not isinstance(df, pd.DataFrame):
             raise LoiPhanTichError(
@@ -1273,16 +1698,19 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
 
     @property
     def so_vu(self) -> int:
+        """Tra ve tong so vu tai nan duy nhat trong pham vi phan tich."""
 
         return len(self._du_lieu_cap_vu)
 
     @property
     def so_luot_phuong_tien(self) -> int:
+        """Tra ve tong so luot phuong tien trong pham vi phan tich."""
 
         return len(self._du_lieu)
 
     @property
     def so_vu_nghiem_trong(self) -> int:
+        """Tra ve so vu tai nan nghiem trong (Fatal hoac Serious)."""
 
         return int(
             self._du_lieu_cap_vu[
@@ -1292,6 +1720,7 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
 
     @property
     def ty_le_nghiem_trong_chung(self) -> float:
+        """Tra ve ty le KSI chung cap vu (%)."""
 
         return self.thong_ke.tinh_ty_le_nghiem_trong(
             self._du_lieu_cap_vu["la_nghiem_trong"]
@@ -1299,6 +1728,7 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
 
     @property
     def tong_so_nguoi_thuong_vong(self) -> int:
+        """Tra ve tong so nguoi thuong vong tinh o cap vu tai nan."""
 
         thuong_vong = pd.to_numeric(
             self._du_lieu_cap_vu[
@@ -1319,27 +1749,57 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
 
         return int(thuong_vong.sum())
 
-    def phan_tich(
-        self,
-        du_lieu: pd.DataFrame
-    ) -> pd.DataFrame:
-        """Trien khai phuong thuc cua lop cha."""
+    def phan_tich(self, du_lieu: pd.DataFrame) -> pd.DataFrame:
+        """Trien khai phuong thuc phan_tich cua lop cha PhanTichDuLieu.
+
+        Tham so:
+            du_lieu: Bang du lieu tai nan can thong ke phan bo muc do.
+
+        Tra ve:
+            DataFrame phan bo so vu va ty le theo Fatal, Serious, Slight.
+
+        Ngoai le:
+            DuLieuRongError: Khi du_lieu rong.
+            ThieuCotError: Khi thieu Accident_Index hoac Accident_Severity.
+            GiaTriThieuToanBoError: Khi khong co muc do hop le.
+            LoiPhanTichError: Khi du lieu khong nhat quan.
+        """
 
         return self.tong_quan.phan_bo_muc_do(
             du_lieu
         )
 
     def thuc_hien(self) -> pd.DataFrame:
-        """Thuc hien phan tich tong quan."""
+        """Thuc hien phan tich phan bo muc do tren du lieu cap vu noi tai.
+
+        Tham so:
+            Khong co tham so bo sung.
+
+        Tra ve:
+            DataFrame phan bo muc do nghiem trong cap vu.
+
+        Ngoai le:
+            DuLieuRongError: Khi du lieu cap vu rong.
+            LoiPhanTichError: Khi du lieu khong nhat quan.
+        """
 
         return self.phan_tich(
             self._du_lieu_cap_vu
         )
-    
-    def tao_bang_ket_qua(
-        self
-    ) -> dict[str, pd.DataFrame]:
-        """Tao 5 bang phan tich chinh thuc cua de tai."""
+
+    def tao_bang_ket_qua(self) -> dict[str, pd.DataFrame]:
+        """Tao 5 bang phan tich chinh thuc dong bo voi bieu do TV4.
+
+        Tham so:
+            Khong co tham so bo sung.
+
+        Tra ve:
+            Tu dien anh xa ten bang (b1..b5) toi ban sao DataFrame ket qua.
+
+        Ngoai le:
+            DuLieuRongError: Khi bang con rong sau khi loai gia tri thieu.
+            LoiPhanTichError: Khi du lieu khong hop le trong qua trinh tong hop.
+        """
 
         danh_sach_nhom = {
             "b1_to_hop_tuoi_xe_va_loai_duong": [
@@ -1455,9 +1915,7 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
         }
 
     @property
-    def bang_ket_qua(
-        self
-    ) -> dict[str, pd.DataFrame]:
+    def bang_ket_qua(self) -> dict[str, pd.DataFrame]:
         """Tra ve ban sao cac bang ket qua."""
 
         if not self._bang_ket_qua:
@@ -1468,10 +1926,7 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
             for ten, bang in self._bang_ket_qua.items()
         }
 
-    def luu_bang_csv(
-        self,
-        thu_muc_bang: str | Path
-    ) -> list[Path]:
+    def luu_bang_csv(self, thu_muc_bang: str | Path) -> list[Path]:
         """Xuat 5 bang ket qua bang csv.writer.
 
         Tham so:
@@ -1523,12 +1978,8 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
         return danh_sach_tep
 
     @staticmethod
-    def _chon_nhom(
-        bang: pd.DataFrame,
-        cot_nhom: list[str],
-        nguong_mau: int,
-        cao_nhat: bool = True
-    ) -> dict[str, object] | None:
+    def _chon_nhom(bang: pd.DataFrame, cot_nhom: list[str], nguong_mau: int,
+        cao_nhat: bool = True) -> dict[str, object] | None:
         """Chon nhom co ty le KSI cao hoac thap nhat."""
 
         hop_le = bang.loc[
@@ -1571,10 +2022,20 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
 
         return ket_qua
 
-    def tra_loi_cau_hoi(
-        self
-    ) -> dict[str, object]:
-        """Rut trich cac chi so tra loi cau hoi nghien cuu."""
+    def tra_loi_cau_hoi(self) -> dict[str, object]:
+        """Rut trich cac chi so tra loi cau hoi nghien cuu cua de tai.
+
+        Tham so:
+            Khong co tham so bo sung.
+
+        Tra ve:
+            Tu dien chua thong ke tong quan va nhom cao/thap nhat theo
+            tuoi xe, loai duong, to hop, khung gio, thoi tiet va phuong tien.
+
+        Ngoai le:
+            DuLieuRongError: Khi bang tong hop rong.
+            LoiPhanTichError: Khi so lieu khong hop le trong qua trinh tinh.
+        """
 
         nguong = self.ty_le.nguong_mau
 
@@ -1694,14 +2155,17 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
         }
 
     def __len__(self) -> int:
+        """Tra ve so vu tai nan duy nhat trong bo phan tich."""
 
         return self.so_vu
 
     def __getitem__(self, ten_cot: str) -> pd.Series:
+        """Tra ve ban sao Series cua cot duoc truy cap tu du lieu cap xe."""
 
         return self._du_lieu[ten_cot].copy()
 
     def __repr__(self) -> str:
+        """Tra ve bieu dien chuoi ky thuat cua BoPhanTichTaiNan."""
 
         return (
             f"BoPhanTichTaiNan("
@@ -1711,6 +2175,7 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
         )
 
     def __str__(self) -> str:
+        """Tra ve chuoi tom tat de doc cua BoPhanTichTaiNan."""
 
         return (
             f"Bo phan tich: {self.so_vu} vu tai nan, "
@@ -1718,9 +2183,8 @@ class BoPhanTichTaiNan(PhanTichDuLieu):
             f"KSI={self.ty_le_nghiem_trong_chung:.4f}%"
         )
 
-def tra_loi_cau_hoi(
-    df: pd.DataFrame
-) -> dict[str, object]:
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     """Tra loi cac cau hoi nghien cuu tu bang du lieu sach.
 
     Tham so:

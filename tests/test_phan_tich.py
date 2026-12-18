@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import json
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.ten_goi.lop_co_so import (
     DuLieuRongError,
@@ -83,22 +86,15 @@ def tao_du_lieu_mau() -> pd.DataFrame:
 
 
 def kiem_tra_ngoai_le(
-    loai_loi,
-    ham,
-    *args,
-    **kwargs
+    loai_loi: type[BaseException],
+    ham: Callable[..., Any],
+    *args: Any,
+    **kwargs: Any,
 ) -> None:
-    """Kiem tra ham co phat sinh dung ngoai le."""
+    """Kiem tra ham co phat sinh dung ngoai le bang pytest.raises."""
 
-    try:
+    with pytest.raises(loai_loi):
         ham(*args, **kwargs)
-
-    except loai_loi:
-        return
-
-    raise AssertionError(
-        f"Khong phat sinh {loai_loi.__name__}"
-    )
 
 
 def test_tong_hop() -> None:
@@ -494,6 +490,7 @@ def test_tra_loi_cau_hoi() -> None:
 
 
 def test_doi_chieu_tv4() -> None:
+    """Doi chieu 5 bang ket qua cua TV3 voi BangSoLieuBieuDo cua TV4."""
     from src.ten_goi.bieu_do import BangSoLieuBieuDo
     df = tao_du_lieu_mau()
     df["Time"] = df["Hour"].map(lambda h: f"{h:02d}:00")
@@ -511,7 +508,8 @@ def test_doi_chieu_tv4() -> None:
     h2 = tv4.bang_loai_duong_va_khung_gio()
     for _, row in b2.iterrows():
         if row["nhom_loai_duong"] in h2.columns:
-            assert np.isclose(row[rate], h2.loc[row["khung_gio"], row["nhom_loai_duong"]], atol=0.0001)
+            gia_tri_tv4 = h2.loc[row["khung_gio"], row["nhom_loai_duong"]]
+            assert np.isclose(row[rate], gia_tri_tv4, atol=0.0001)
     for left, right, key, other in [
         (b3, tv4.bang_nhom_phuong_tien(), "nhom_phuong_tien", "nhom_phuong_tien"),
         (b4, tv4.bang_dieu_kien_moi_truong(), "thoi_tiet_chuan", "nhom_thoi_tiet"),
@@ -521,46 +519,3 @@ def test_doi_chieu_tv4() -> None:
         assert len(merged) == len(left) == len(right)
         assert (merged["so_vu_x"] == merged["so_vu_y"]).all()
         assert np.allclose(merged[rate], merged["ty_le_pct"], atol=0.0001)
-
-
-def chay_kiem_thu() -> None:
-    """Chay lan luot cac ca kiem thu."""
-
-    danh_sach = [
-        test_tong_hop,
-        test_du_lieu_dau_vao,
-        test_thong_ke_numpy,
-        test_nhom_tuoi_xe,
-        test_khung_gio,
-        test_nguong_mau,
-        test_phan_tich_ket_hop,
-        test_lop_dieu_phoi,
-        test_kieu_du_lieu,
-        test_dong_goi_du_lieu,
-        test_khoa_trung,
-        test_nam_bang_ket_qua,
-        test_xuat_csv,
-        test_tra_loi_cau_hoi,
-        test_doi_chieu_tv4
-    ]
-
-    so_thanh_cong = 0
-
-    for ham in danh_sach:
-
-        ham()
-
-        so_thanh_cong += 1
-
-        print(f"[OK] {ham.__name__}")
-
-    print("-" * 60)
-
-    print(
-        f"KIEM THU THANH CONG: "
-        f"{so_thanh_cong}/{len(danh_sach)} CA"
-    )
-
-
-if __name__ == "__main__":
-    chay_kiem_thu()
