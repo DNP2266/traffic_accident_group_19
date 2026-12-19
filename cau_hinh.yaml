@@ -88,12 +88,12 @@ hop_nhat:
   bang_chinh: "phuong_tien"
   bang_phu: "tai_nan"
   khoa: "Accident_Index"
-  kieu: "left"
+  kieu: "inner"
   validate: "many_to_one"
   hau_to_cot:
     - "_phuong_tien"
     - "_tai_nan"
-  xu_ly_khoa_khong_khop: "giu_ban_ghi_va_ghi_nhat_ky"
+  xu_ly_khoa_khong_khop: "loai_ban_ghi_va_ghi_nhat_ky"
 
 # -----------------------------------------------------------------------------
 # 4. Lam sach du lieu
@@ -103,7 +103,7 @@ lam_sach:
   gia_tri_thieu:
     tai_nan:
     # vì quá nhiều cột Na hơn 98% nên xóa cột này.
-      Carriageway_Hazards                            :
+      Carriageway_Hazards:
         phuong_phap: xoa_cot
     # vì quá nhiều cột Na hơn 97% nên xóa cột này.
       Special_Conditions_at_Site:
@@ -141,7 +141,7 @@ lam_sach:
     tai_nan:
       Date:
         phuong_phap: datetime
-        format: "%d/%m/%Y"   
+        format: "%Y-%m-%d"
       Time:
         phuong_phap: time
         format: "%H:%M"

@@ -104,25 +104,23 @@ Phương pháp tích hợp sử dụng phép ghép `inner join` theo `Accident_I
 
 | Chỉ tiêu | Số lượng |
 |---|---:|
-| Số vụ tai nạn trước ghép (2005–2016) | 1.917.127 |
-| Số lượt phương tiện trước ghép (2005–2016) | 2.058.408 |
-| Số vụ tai nạn duy nhất sau ghép | 1.389.639 |
-| Số lượt phương tiện sau ghép | 2.058.281 |
-| Số vụ tai nạn không khớp | 527.488 |
-| Số lượt phương tiện không khớp | 127 |
-| Số bản ghi ghép có năm không nhất quán | 0 |
+| Số vụ tai nạn gốc trong `Accident_Information.csv` (2005–2017) | 2.047.256 |
+| Số lượt phương tiện gốc trong `Vehicle_Information.csv` (2004–2016) | 2.177.205 |
+| Số lượt phương tiện không khớp (chủ yếu năm 2004, bị loại khi `inner join` và ghi log) | 118.797 |
+| Số vụ tai nạn không có bản ghi phương tiện khớp (gồm năm 2017 và phần thiếu xe) | 657.532 |
+| Số lượt phương tiện hợp lệ sau ghép (2005–2016) | 2.058.408 |
+| Số vụ tai nạn duy nhất sau ghép (2005–2016) | 1.389.724 |
+| Số bản ghi trùng khóa (`Accident_Index` / `Accident_Index + Vehicle_Reference`) | 0 |
 
-Các số liệu trên được kiểm chứng trực tiếp từ hai bộ dữ liệu đã làm sạch.
+Các số liệu trên được xác thực trực tiếp từ lệnh chạy `python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml` và ghi nhận trong `ket_qua/nhat_ky.log`.
 
 #### Đơn vị phân tích
 
-- **Cấp vụ tai nạn:** Sử dụng `Accident_Index` để xác định số vụ duy nhất, số vụ nghiêm trọng, tổng số người thương vong và tỷ lệ KSI.
+- **Cấp vụ tai nạn:** Sử dụng `Accident_Index` (loại bỏ bản ghi trùng theo mã vụ trước khi đếm) để xác định số vụ duy nhất, số vụ nghiêm trọng, tổng số người thương vong và tỷ lệ KSI, tránh lỗi nở dòng sau phép ghép một-nhiều.
 - **Cấp phương tiện:** Sử dụng cặp khóa `Accident_Index` và `Vehicle_Reference` để xác định số lượt phương tiện.
 - **Cấp nhóm phương tiện:** Một vụ tai nạn có thể liên quan đến nhiều nhóm phương tiện, nhưng chỉ được tính một lần trong mỗi nhóm.
 
-Việc phân biệt các đơn vị phân tích giúp tránh đếm lặp số vụ tai nạn và số người thương vong sau khi ghép dữ liệu.
-
-Khoảng 27,51% số vụ tai nạn trong giai đoạn 2005–2016 không khớp với dữ liệu phương tiện đã làm sạch. Vì vậy, kết quả phân tích chỉ đại diện cho tập dữ liệu ghép và có thể chịu ảnh hưởng của sai lệch lựa chọn mẫu.
+Do `Vehicle_Information.csv` kết thúc năm 2016 và có một phần vụ tai nạn không có bản ghi phương tiện khớp, kết quả phân tích trên dữ liệu ghép đại diện cho giai đoạn **2005–2016** (`1.389.724` vụ duy nhất / `2.058.408` lượt phương tiện) và không suy diễn nhân quả.
 
 ### Các biến chính phục vụ phân tích
 
@@ -206,17 +204,7 @@ python chay.py --giai-doan bieu-do
 pytest -q
 ```
 
-#### Kiểm thử độc lập mô-đun phân tích (TV3)
-
-File `tests/test_phan_tich.py` sử dụng dữ liệu mẫu, câu lệnh `assert` và khối `if __name__ == "__main__"`.
-
-Sau khi các mô-đun của nhóm được tích hợp và đồng bộ, chạy lệnh:
-
-    python -m tests.test_phan_tich
-
-Bộ kiểm thử TV3 gồm 14 trường hợp kiểm tra thống kê, phân nhóm, kiểu dữ liệu, ngoại lệ, ngưỡng mẫu, xuất CSV và kết quả trả lời câu hỏi nghiên cứu.
-
-Trong quá trình phát triển độc lập, cả 14 trường hợp đã vượt qua kiểm thử. Lệnh chạy thông thường cần được xác nhận lại sau khi hoàn tất tích hợp các mô-đun.
+Bộ kiểm thử tự động gồm 4 tệp (`tests/test_nap.py`, `tests/test_lam_sach.py`, `tests/test_phan_tich.py`, `tests/test_bieu_do.py`), chạy hoàn toàn độc lập không cần mạng và không cần tệp trong `data/` (kết quả xác thực: **52 passed, 2 skipped**, 0 cảnh báo), phủ đầy đủ 6 hàm công khai, 3 ca biên (`pytest.raises`) và ca kiểm thử bất biến tính tay.
 
 ### Kết quả đầu ra
 
@@ -267,7 +255,8 @@ traffic_accident_group_19/
 │   └── test_bieu_do.py
 │
 ├── notebooks/
-│   └── 1.0-khao-sat-ban-dau.ipynb
+│   ├── 1.0-khao-sat-ban-dau.ipynb
+│   └── 2.0_lam_sach.ipynb
 │
 ├── ket_qua/
 │   ├── hinh/
@@ -289,12 +278,14 @@ Dự án sử dụng lập trình hướng đối tượng (OOP) để phân chi
 
 | Tên lớp | File | Chức năng |
 |---|---|---|
-| `LoiDuAnError` *(và các lớp con)*, `BoNapDuLieu` *(ABC)* | `src/ten_goi/lop_co_so.py` | Định nghĩa cây ngoại lệ nghiệp vụ chung và giao diện trừu tượng (`@abstractmethod`) cho các lớp nạp dữ liệu |
-| `NapCSV`, `NapExcel` | `src/ten_goi/nap.py` | Kế thừa `BoNapDuLieu` để nạp dữ liệu từ tệp CSV (hỗ trợ nhiều bảng mã) và tệp Excel |
-| `BoLamSach` | `src/ten_goi/lam_sach.py` | Xử lý giá trị thiếu, dữ liệu trùng lặp, kiểu dữ liệu không chính xác và chuẩn hóa danh mục theo `cau_hinh.yaml` |
-| `BoPhanTichTaiNan` *(và các lớp thành phần theo từng trục)* | `src/ten_goi/phan_tich.py` | Tính toán thống kê mô tả, tỷ lệ nghiêm trọng cấp vụ và giải quyết các câu hỏi phân tích |
-| `BangSoLieuBieuDo`, `BoVeBieuDo` | `src/ten_goi/bieu_do.py` | Xác thực đầu vào, khử trùng lặp cấp vụ, dựng 5 bảng số liệu và xuất 5 biểu đồ PNG (≥ 150 dpi) |
-| `CauHinh` | `src/ten_goi/cau_hinh.py` | Đọc và kiểm tra tính hợp lệ của cấu hình dự án từ `cau_hinh.yaml` |
+| `LoiDuAnError` *(và 7 lớp ngoại lệ con)* | `src/ten_goi/lop_co_so.py` | Định nghĩa cây ngoại lệ nghiệp vụ chung kế thừa từ `Exception` cho toàn bộ dự án |
+| `BoNapDuLieu`, `BuocLamSach`, `XuLyDuLieu`, `DocDuLieu`, `LamSachDuLieu`, `PhanTichDuLieu` *(ABC)* | `src/ten_goi/lop_co_so.py` | Định nghĩa các lớp cơ sở trừu tượng (`@abstractmethod`) cho nạp, làm sạch và phân tích dữ liệu |
+| `CauHinhDuAn` | `src/ten_goi/cau_hinh.py` | Đọc, kiểm tra tính hợp lệ của 5 nhóm tham số từ `cau_hinh.yaml` và tạo thư mục đầu ra |
+| `BoNapTep`, `NapCSV`, `NapExcel` | `src/ten_goi/nap.py` | Kế thừa `BoNapDuLieu` để nạp dữ liệu từ tệp CSV (hỗ trợ dự phòng nhiều bảng mã) và Excel |
+| `BoLamSach` | `src/ten_goi/lam_sach.py` | Xử lý giá trị thiếu, bản ghi trùng lặp, kiểu dữ liệu sai và chuẩn hóa danh mục theo `cau_hinh.yaml` |
+| `ThongKeCoBan`, `PhanTichTaiNan`, `PhanTichKetHop`, `PhanTichTheoNhomTuoi`, `PhanTichTheoLoaiDuong`, `PhanTichTyLeNghiemTrong`, `PhanTichTheoThoiGian`, `PhanTichMoiTruong`, `PhanTichTheoLoaiXe`, `BoPhanTichTaiNan` | `src/ten_goi/phan_tich.py` | Kế thừa `PhanTichDuLieu` và kết hợp (composition) các lớp phân tích chuyên biệt để tính KSI cấp vụ, xuất 5 bảng CSV và trả lời câu hỏi nghiên cứu |
+| `BangSoLieuBieuDo`, `BoVeBieuDo` | `src/ten_goi/bieu_do.py` | Xác thực đầu vào, loại bỏ bản ghi trùng cấp vụ, dựng 5 bảng số liệu và xuất 5 biểu đồ PNG theo `dpi` trong `cau_hinh.yaml` |
+| `LoiChay` | `chay.py` | Lớp ngoại lệ con của `LoiDuAnError` dùng cho tầng điều phối dòng lệnh |
 
 ### Các lớp phân tích dữ liệu (TV3)
 
@@ -333,109 +324,59 @@ Các lớp dưới đây được triển khai trong `src/ten_goi/phan_tich.py`.
 
 ## Quyet dinh lam sach du lieu
 
-Dữ liệu gốc có thể chứa nhiều vấn đề liên quan đến chất lượng dữ liệu. Quy trình làm sạch sẽ xác định và xử lý những vấn đề này trước khi tiến hành phân tích.
+Dữ liệu gốc chứa nhiều khuyết tật chất lượng (nhãn thiếu ẩn dạng chuỗi, cột thiếu >97%, định dạng ngày/giờ dạng chuỗi và chênh lệch phạm vi năm giữa hai nguồn). Quy trình làm sạch được cấu hình tập trung trong `cau_hinh.yaml` và đo lường tự động qua `thong_ke_lam_sach()`.
 
-| Vấn đề chất lượng dữ liệu | Phương pháp xử lý | Lý do |
+| Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 |---|---|---|
-| Giá trị thiếu | Phân tích số lượng giá trị thiếu theo từng cột; áp dụng phương pháp xử lý phù hợp tùy theo từng biến | Tránh điền giá trị thiếu không phù hợp và làm mất thông tin không cần thiết |
-| Bản ghi trùng lặp | Xác định và loại bỏ các bản ghi thực sự trùng lặp bằng các mã định danh phù hợp | Tránh để các quan sát trùng lặp ảnh hưởng đến kết quả thống kê |
-| Kiểu dữ liệu không chính xác | Chuyển đổi các cột ngày, giờ, số và phân loại về kiểu dữ liệu phù hợp | Đảm bảo việc phân nhóm và tính toán chính xác |
-| Danh mục không nhất quán | Chuẩn hóa nhãn danh mục và xử lý các cách biểu diễn không đồng nhất | Đảm bảo các danh mục có cùng ý nghĩa được phân tích chung |
-| Giá trị không hợp lệ | Kiểm tra giá trị dựa trên phạm vi hợp lệ và định nghĩa danh mục đã được tài liệu hóa | Tránh để các quan sát không hợp lệ làm sai lệch kết quả phân tích |
+| Giá trị thiếu & nhãn thiếu ẩn (`Unknown`, `Data missing or out of range`, `Unallocated`, `Not known`, `Other`) — **3.086.639 ô** (`861.577` tai nạn + `2.225.062` phương tiện) | Xóa 5 cột thiếu >97% (`Carriageway_Hazards`, `Special_Conditions_at_Site`, `Hit_Object_*`, `Skidding_and_Overturning`); chuyển nhãn thiếu ẩn về `NA`; điền `Speed_limit` theo mode nhóm `(Road_Type, Urban_or_Rural_Area)`; giữ nguyên `NA` ở `Age_of_Vehicle` | Không xóa toàn bộ dòng thiếu để tránh mất mẫu; không tự suy đoán tuổi xe; tách rõ nhãn thiếu ẩn khỏi giá trị hợp lệ |
+| Bản ghi trùng khóa (`Accident_Index` / `Accident_Index + Vehicle_Reference`) — **0 dòng trùng** | Kiểm tra và loại bỏ trùng lặp bằng `drop_duplicates(..., keep="first")` ở cả bước nạp và bước làm sạch | Đảm bảo quan hệ `many_to_one` hợp lệ khi ghép bảng và chống lỗi nở dòng khi tổng hợp cấp vụ |
+| Kiểu dữ liệu sai — **17 cột** (`9` tai nạn + `8` phương tiện) | Chuyển `Date` theo định dạng `%Y-%m-%d` sang `datetime`, chuyển `Time` theo `%H:%M` sang `time`, chuẩn hóa cột chuỗi sang kiểu `string` | Đảm bảo trích xuất giờ, phân khung giờ và đối chiếu năm chính xác không lỗi chuỗi |
+| Khóa không khớp giữa hai nguồn — **118.797 dòng xe năm 2004** & **657.532 vụ thiếu bản ghi xe** | Ghi rõ số dòng không khớp vào `ket_qua/nhat_ky.log` và hợp nhất bằng `inner join` theo `Accident_Index` (`validate="many_to_one"`) | Tránh đưa 118.797 dòng năm 2004 toàn `NaN` ở cột tai nạn vào bảng phân tích 2005–2016 |
+| Danh mục chưa chuẩn hóa (khoảng trắng thừa / chuỗi không đồng nhất) — **0 ô bị đổi nhãn ngoài nhóm thiếu ẩn** | Loại bỏ ký tự khoảng trắng ẩn (`\xa0`, `.str.strip()`) trước khi đối chiếu danh mục và gom nhóm đồng bộ giữa TV3 & TV4 | Tránh tách nhầm cùng một loại đường/thời tiết/phương tiện thành nhiều nhãn riêng biệt |
 
-### Những lưu ý quan trọng khi làm sạch dữ liệu
+### Tổng hợp số liệu `thong_ke_lam_sach` (khớp `ket_qua/tom_tat.json`)
 
-- Giữ nguyên các file dữ liệu gốc trong `data/raw/`.
-- Không tự động xóa tất cả các dòng chứa giá trị thiếu.
-- Phân biệt giá trị thiếu với các danh mục hợp lệ như `Unknown` hoặc `Data missing`.
-- Kiểm tra mối quan hệ giữa các bản ghi tai nạn và phương tiện trước khi gộp dữ liệu.
-- Ghi lại số lượng giá trị thiếu, bản ghi trùng lặp, kiểu dữ liệu không chính xác và các danh mục đã được chuẩn hóa trong quá trình làm sạch.
-- Tách biệt các quan sát ở cấp độ vụ tai nạn và cấp độ phương tiện khi tính toán tỷ lệ.
-
-Các quyết định làm sạch dữ liệu chi tiết và số liệu thống kê được trình bày trong báo cáo dự án.
+- `gia_tri_thieu`: **3.086.639** ô (`tai_nan`: `861.577`, `phuong_tien`: `2.225.062`)
+- `ban_ghi_trung`: **0** dòng
+- `kieu_sai`: **17** cột (`tai_nan`: `9`, `phuong_tien`: `8`)
+- `danh_muc_chuan_hoa`: **0** ô (tất cả nhãn thiếu ẩn đã chuyển sang `NA` và được ghi nhận ở `gia_tri_thieu`)
+- Tệp thô trong `data/raw/` được giữ nguyên vẹn từng byte sau khi chạy.
 
 ---
 
 ## Ket qua chinh
 
-Ket qua tren mau ghep 2005–2016, dong bo quy tac phan nhom TV4. KSI la ty le vu Fatal/Serious, khong phai nguy co tai nan tren luu luong giao thong. Khong suy dien quan he nhan qua.
+Các con số dưới đây được trích xuất trực tiếp từ `ket_qua/tom_tat.json` sau khi chạy `python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml` trên dữ liệu ghép giai đoạn **2005–2016** (ngưỡng mẫu tối thiểu `30` vụ; tỷ lệ KSI tính ở cấp vụ tai nạn duy nhất, không suy diễn nhân quả):
 
-```json
-{
-  "pham_vi_nam_du_lieu_ghep": "2005-2016",
-  "so_vu_hop_le": 1389639,
-  "so_luot_phuong_tien": 2058281,
-  "so_vu_nghiem_trong": 205352,
-  "tong_thuong_vong_cap_vu": 1916434,
-  "ty_le_vu_nghiem_trong_pct": 14.7774,
-  "nguong_mau_toi_thieu": 30,
-  "nhom_tuoi_xe_cao_nhat": {
-    "nhom_tuoi_xe": "Tren 15 nam",
-    "so_vu": 70763,
-    "so_vu_nghiem_trong": 13717,
-    "ty_le_vu_nghiem_trong_pct": 19.3844
-  },
-  "nhom_tuoi_xe_thap_nhat": {
-    "nhom_tuoi_xe": "8-11 nam",
-    "so_vu": 404555,
-    "so_vu_nghiem_trong": 55095,
-    "ty_le_vu_nghiem_trong_pct": 13.6187
-  },
-  "loai_duong_cao_nhat": {
-    "nhom_loai_duong": "Đường 1 làn/chiều",
-    "so_vu": 1026209,
-    "so_vu_nghiem_trong": 161202,
-    "ty_le_vu_nghiem_trong_pct": 15.7085
-  },
-  "loai_duong_thap_nhat": {
-    "nhom_loai_duong": "Vòng xuyến",
-    "so_vu": 96312,
-    "so_vu_nghiem_trong": 8862,
-    "ty_le_vu_nghiem_trong_pct": 9.2013
-  },
-  "to_hop_cao_nhat": {
-    "nhom_tuoi_xe": "Tren 15 nam",
-    "nhom_loai_duong": "Đường 1 làn/chiều",
-    "so_vu": 54957,
-    "so_vu_nghiem_trong": 11181,
-    "ty_le_vu_nghiem_trong_pct": 20.345
-  },
-  "khung_gio_cao_nhat": {
-    "khung_gio": "Đêm (00–05h)",
-    "so_vu": 69723,
-    "so_vu_nghiem_trong": 15604,
-    "ty_le_vu_nghiem_trong_pct": 22.38
-  },
-  "thoi_tiet_cao_nhat": {
-    "thoi_tiet_chuan": "Sương mù",
-    "so_vu": 7493,
-    "so_vu_nghiem_trong": 1263,
-    "ty_le_vu_nghiem_trong_pct": 16.8557
-  },
-  "nhom_phuong_tien_cao_nhat": {
-    "nhom_phuong_tien": "Xe máy",
-    "so_vu": 170824,
-    "so_vu_nghiem_trong": 48791,
-    "ty_le_vu_nghiem_trong_pct": 28.5621
-  }
-}
-```
+| Chỉ tiêu phân tích | Kết quả (`ket_qua/tom_tat.json`) | Quy mô mẫu (`so_vu`) |
+|---|---|---:|
+| Tổng số vụ tai nạn hợp lệ (2005–2016) | **1.389.724 vụ** (`2.058.408` lượt xe) | 1.389.724 |
+| Số vụ nghiêm trọng (`Fatal` + `Serious`) & tỷ lệ KSI chung | **205.367 vụ** (**14,7775%**) | 1.389.724 |
+| Tổng số người thương vong cấp vụ | **1.916.544 người** | 1.389.724 |
+| Nhóm tuổi xe có KSI cao nhất / thấp nhất | **Trên 15 năm: 19,3836%** / **8–11 năm: 13,6188%** | 70.766 / 404.567 |
+| Loại đường có KSI cao nhất / thấp nhất | **Đường 1 làn/chiều: 15,7088%** / **Vòng xuyến: 9,2009%** | 1.026.273 / 96.317 |
+| **Tổ hợp tuổi xe × loại đường cao nhất (trả lời câu hỏi chính)** | **Trên 15 năm × Đường 1 làn/chiều: 20,3443%** | **54.959** |
+| Khung giờ có KSI cao nhất | **Đêm (00–05h): 22,3797%** | 69.724 |
+| Điều kiện thời tiết có KSI cao nhất | **Sương mù: 16,8535%** | 7.494 |
+| Nhóm phương tiện có KSI cao nhất | **Xe máy: 28,5632%** | 170.835 |
 
-Da doi chieu 5 bang voi TV4; H2 doi chieu 3 loai duong pho bien, H1 chi hien thi o du nguong TV4. Cac nhom thieu duoc loai khoi bang theo nhom, khong loai khoi tong so vu.
+### Các bảng CSV (`ket_qua/bang/`) và biểu đồ PNG 300 dpi (`ket_qua/hinh/`)
 
-- `b1_to_hop_tuoi_xe_va_loai_duong.csv`: 25 dong.
-- `b2_theo_loai_duong_va_khung_gio.csv`: 20 dong.
-- `b3_theo_nhom_phuong_tien.csv`: 7 dong.
-- `b4_theo_dieu_kien_moi_truong.csv`: 5 dong.
-- `b5_xu_huong_theo_nam.csv`: 12 dong.
+- `b1_to_hop_tuoi_xe_va_loai_duong.csv` (`25` dòng) ↔ `h1_to_hop_tuoi_xe_va_loai_duong.png`
+- `b2_theo_loai_duong_va_khung_gio.csv` (`20` dòng) ↔ `h2_loai_duong_va_khung_gio.png`
+- `b3_theo_nhom_phuong_tien.csv` (`7` dòng) ↔ `h3_nhom_phuong_tien.png`
+- `b4_theo_dieu_kien_moi_truong.csv` (`4` dòng) ↔ `h4_dieu_kien_moi_truong.png`
+- `b5_xu_huong_theo_nam.csv` (`12` dòng) ↔ `h5_xu_huong_theo_nam.png`
 
+---
 
 ## Moi truong
 
 | Thành phần | Phiên bản |
 |---|---|
-| Python | Python 3.12.10 / 3.15.0 |
+| Python | Python 3.15.0 (tương thích 3.12+) |
 | Hệ điều hành | Windows 11 |
 | Thư viện lõi | `pandas==3.1.2`, `numpy==2.5.5`, `matplotlib==3.11.2`, `PyYAML==6.0.5`, `pytest==9.2.0` |
+| Thời gian chạy toàn bộ (`tat-ca`, 1,35 GB) | ~105 giây (< 5 phút), seed cố định `20262` |
 
-Các thư viện phụ thuộc đầy đủ được ghim phiên bản bằng `==` trong file `requirements.txt`.
+Các thư viện phụ thuộc đầy đủ được ghim phiên bản bằng `==` trong tệp `requirements.txt`.
