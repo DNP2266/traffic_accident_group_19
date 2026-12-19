@@ -100,11 +100,11 @@ def test_thong_ke_lam_sach_bat_bien_tinh_tay() -> None:
             ],
             "Urban_or_Rural_Area": ["Urban", "Urban", "Urban", "Rural", "Rural"],
             "Date": [
-                "04/01/2015",
-                "04/01/2015",
-                "05/01/2015",
-                "06/01/2015",
-                "07/01/2015",
+                "2015-01-04",
+                "2015-01-04",
+                "2015-01-05",
+                "2015-01-06",
+                "2015-01-07",
             ],
             "Time": ["08:30", "08:30", "14:15", "20:45", "01:10"],
         }
@@ -125,6 +125,7 @@ def test_thong_ke_lam_sach_bat_bien_tinh_tay() -> None:
     assert tk["kieu_sai"] >= 2
     assert pd.isna(df_sach.loc[3, "Road_Type"])
     assert df_sach.loc[2, "Road_Type"] == "Single carriageway"
+    assert df_sach["Date"].notna().all()
 
 
 def test_thong_ke_lam_sach_ca_bien() -> None:
