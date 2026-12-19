@@ -338,18 +338,27 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     danh_muc_chuan_hoa = 0
     kieu_sai = 0
 
+    # Dem o thieu da xu ly o cac cot bi xoa (thieu nang 87%-98%).
+    cot_bi_xoa = [cot for cot in truoc.columns if cot not in sau.columns]
+    for cot in cot_bi_xoa:
+        gia_tri_thieu += int(truoc_ss[cot].isna().sum())
+
     for cot in cot_chung:
         a = truoc_ss[cot]
         b = sau_ss[cot]
 
-        # Dem o gia tri thieu da xu ly (dien NA hoac chuyen thieu an sang NA).
-        gia_tri_thieu += int((a.isna() ^ b.isna()).sum())
+        # Dem o gia tri thieu that da duoc dien (NA -> gia tri hop le).
+        gia_tri_thieu += int((a.isna() & b.notna()).sum())
 
-        # Dem so cot co thay doi kieu du lieu.
-        if a.dtype != b.dtype:
+        # Dem so cot thay doi kieu thuc su (bo qua str <-> string cua pandas 3).
+        ca_hai_chuoi = (
+            isinstance(a.dtype, pd.StringDtype)
+            and isinstance(b.dtype, pd.StringDtype)
+        )
+        if a.dtype != b.dtype and not ca_hai_chuoi:
             kieu_sai += 1
 
-        # Dem gia tri danh muc (chuoi) da thay doi, bo qua cot doi tuong thoi gian.
+        # Dem o danh muc chuoi da chuan hoa (cat khoang trang, anh xa, thieu an -> NA).
         la_cot_chuoi = isinstance(b.dtype, pd.StringDtype) or (
             pd.api.types.is_object_dtype(b.dtype)
             and not b.dropna().empty
@@ -358,7 +367,9 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         if la_cot_chuoi:
             hop_le = a.notna() & b.notna()
             thay_doi = a.astype("string") != b.astype("string")
+            chuyen_thieu_an = a.notna() & b.isna()
             danh_muc_chuan_hoa += int((hop_le & thay_doi).sum())
+            danh_muc_chuan_hoa += int(chuyen_thieu_an.sum())
 
     return {
         "gia_tri_thieu": gia_tri_thieu,
