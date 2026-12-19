@@ -4,7 +4,7 @@ Dự án phân tích dữ liệu khám phá (EDA), nghiên cứu sự thay đổ
 
 ---
 
-## Câu Hỏi Phân Tích
+## Cau hoi phan tich
 
 ### Câu hỏi nghiên cứu chính
 
@@ -73,7 +73,7 @@ Do không có đầy đủ dữ liệu về lưu lượng giao thông, quãng đ
 
 ---
 
-## Nguồn Dữ Liệu
+## Nguon du lieu
 
 Dự án sử dụng hai bộ dữ liệu thuộc bộ dữ liệu mở về an toàn giao thông đường bộ của Vương quốc Anh (UK Road Safety Open Data), được công bố bởi Bộ Giao thông Vận tải Vương quốc Anh (Department for Transport - DfT).
 
@@ -141,7 +141,7 @@ Do `Vehicle_Information.csv` kết thúc năm 2016 và có một phần vụ tai
 
 ---
 
-## Cách Chạy
+## Cach chay
 
 ### 3.1. Sao chép repository
 
@@ -273,18 +273,18 @@ traffic_accident_group_19/
 
 ---
 
-## Danh Sách Lớp
+## Danh sach lop
 
 Dự án sử dụng lập trình hướng đối tượng (OOP) để phân chia trách nhiệm giữa các thành phần: nạp dữ liệu, làm sạch dữ liệu, phân tích và trực quan hóa.
 
 | Tên lớp | File | Chức năng |
 |---|---|---|
-| `LoiDuAnError` *(và 7 lớp ngoại lệ con)* | `src/ten_goi/lop_co_so.py` | Định nghĩa cây ngoại lệ nghiệp vụ chung kế thừa từ `Exception` cho toàn bộ dự án |
-| `BoNapDuLieu`, `BuocLamSach`, `XuLyDuLieu`, `DocDuLieu`, `LamSachDuLieu`, `PhanTichDuLieu` *(ABC)* | `src/ten_goi/lop_co_so.py` | Định nghĩa các lớp cơ sở trừu tượng (`@abstractmethod`) cho nạp, làm sạch và phân tích dữ liệu |
+| `LoiDuAnError`, `TepKhongTonTaiError`, `LoiCauHinhError`, `DuLieuRongError`, `LoiNapDuLieuError`, `ThieuCotError`, `GiaTriThieuToanBoError`, `LoiLamSachError`, `LoiPhanTichError` | `src/ten_goi/lop_co_so.py` | Định nghĩa cây ngoại lệ nghiệp vụ chung gồm lớp gốc `LoiDuAnError(Exception)` và 8 lớp ngoại lệ con cho toàn bộ dự án |
+| `BoNapDuLieu`, `BuocLamSach`, `XuLyDuLieu`, `DocDuLieu`, `LamSachDuLieu`, `PhanTichDuLieu` | `src/ten_goi/lop_co_so.py` | Định nghĩa 6 lớp cơ sở trừu tượng (`abc.ABC`, `@abstractmethod`) cho các tầng nạp, làm sạch và phân tích dữ liệu |
 | `CauHinhDuAn` | `src/ten_goi/cau_hinh.py` | Đọc, kiểm tra tính hợp lệ của 5 nhóm tham số từ `cau_hinh.yaml` và tạo thư mục đầu ra |
-| `BoNapTep`, `NapCSV`, `NapExcel` | `src/ten_goi/nap.py` | Kế thừa `BoNapDuLieu` để nạp dữ liệu từ tệp CSV (hỗ trợ dự phòng nhiều bảng mã) và Excel |
+| `BoNapTep`, `NapCSV`, `NapExcel` | `src/ten_goi/nap.py` | Triển khai chuỗi kế thừa `BoNapDuLieu → BoNapTep → NapCSV / NapExcel` để nạp dữ liệu từ tệp CSV (dự phòng nhiều bảng mã) và Excel |
 | `BoLamSach` | `src/ten_goi/lam_sach.py` | Xử lý giá trị thiếu, bản ghi trùng lặp, kiểu dữ liệu sai và chuẩn hóa danh mục theo `cau_hinh.yaml` |
-| `ThongKeCoBan`, `PhanTichTaiNan`, `PhanTichKetHop`, `PhanTichTheoNhomTuoi`, `PhanTichTheoLoaiDuong`, `PhanTichTyLeNghiemTrong`, `PhanTichTheoThoiGian`, `PhanTichMoiTruong`, `PhanTichTheoLoaiXe`, `BoPhanTichTaiNan` | `src/ten_goi/phan_tich.py` | Kế thừa `PhanTichDuLieu` và kết hợp (composition) các lớp phân tích chuyên biệt để tính KSI cấp vụ, xuất 5 bảng CSV và trả lời câu hỏi nghiên cứu |
+| `ThongKeCoBan`, `PhanTichTaiNan`, `PhanTichKetHop`, `PhanTichTheoNhomTuoi`, `PhanTichTheoLoaiDuong`, `PhanTichTyLeNghiemTrong`, `PhanTichTheoThoiGian`, `PhanTichMoiTruong`, `PhanTichTheoLoaiXe`, `BoPhanTichTaiNan` | `src/ten_goi/phan_tich.py` | Kế thừa `PhanTichDuLieu` và kết hợp (composition) 9 lớp phân tích chuyên biệt để tính KSI cấp vụ, xuất 5 bảng CSV và trả lời câu hỏi nghiên cứu |
 | `BangSoLieuBieuDo`, `BoVeBieuDo` | `src/ten_goi/bieu_do.py` | Xác thực đầu vào, loại bỏ bản ghi trùng cấp vụ, dựng 5 bảng số liệu và xuất 5 biểu đồ PNG theo `dpi` trong `cau_hinh.yaml` |
 | `LoiChay` | `chay.py` | Lớp ngoại lệ con của `LoiDuAnError` dùng cho tầng điều phối dòng lệnh |
 
@@ -323,29 +323,29 @@ Các lớp dưới đây được triển khai trong `src/ten_goi/phan_tich.py`.
 
 ---
 
-## Quyết định làm sạch dữ liệu
+## Quyet dinh lam sach du lieu
 
-Dữ liệu gốc chứa nhiều khuyết tật chất lượng (nhãn thiếu ẩn dạng chuỗi, cột thiếu >97%, định dạng ngày/giờ dạng chuỗi và chênh lệch phạm vi năm giữa hai nguồn). Quy trình làm sạch được cấu hình tập trung trong `cau_hinh.yaml` và đo lường tự động qua `thong_ke_lam_sach()`.
+Dữ liệu gốc chứa nhiều khuyết tật chất lượng (5 cột thiếu nặng `87,2%–98,1%`, nhãn danh mục thiếu ẩn dạng chuỗi, định dạng ngày/giờ dạng chuỗi và chênh lệch phạm vi năm giữa hai nguồn). Quy trình làm sạch được cấu hình tập trung trong `cau_hinh.yaml` và đo lường tự động qua `thong_ke_lam_sach()`.
 
 | Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 |---|---|---|
-| Giá trị thiếu & nhãn thiếu ẩn (`Unknown`, `Data missing or out of range`, `Unallocated`, `Not known`, `Other`) — **3.086.639 ô** (`861.577` tai nạn + `2.225.062` phương tiện) | Xóa 5 cột thiếu >97% (`Carriageway_Hazards`, `Special_Conditions_at_Site`, `Hit_Object_*`, `Skidding_and_Overturning`); chuyển nhãn thiếu ẩn về `NA`; điền `Speed_limit` theo mode nhóm `(Road_Type, Urban_or_Rural_Area)`; giữ nguyên `NA` ở `Age_of_Vehicle` | Không xóa toàn bộ dòng thiếu để tránh mất mẫu; không tự suy đoán tuổi xe; tách rõ nhãn thiếu ẩn khỏi giá trị hợp lệ |
+| Giá trị thiếu (`NaN`) — **9.978.754 ô** (`4.002.981` tai nạn + `5.975.773` phương tiện) | Xóa 5 cột thiếu nặng `87,2%–98,1%` (`Carriageway_Hazards` 98,1%, `Special_Conditions_at_Site` 97,5%, `Hit_Object_in_Carriageway` 95,9%, `Hit_Object_off_Carriageway` 91,4%, `Skidding_and_Overturning` 87,2% — tổng `9.978.717` ô `NaN`); điền `37` ô thiếu `Speed_limit` theo mode nhóm `(Road_Type, Urban_or_Rural_Area)`; giữ nguyên `NA` ở `Age_of_Vehicle` | Không xóa toàn bộ dòng thiếu để tránh mất mẫu; không tự suy đoán tuổi xe; loại bỏ cột quá thưa không đủ giá trị phân tích |
+| Danh mục chưa chuẩn hóa & nhãn thiếu ẩn (`Unknown`, `Data missing or out of range`, `Unallocated`, `Not known`, `Other`, `Other/Not known (2005-10)`, `Other tow`) — **3.086.602 ô** (`861.540` tai nạn + `2.225.062` phương tiện) | Loại bỏ ký tự khoảng trắng ẩn (`\xa0`, `.str.strip()`) và chuyển toàn bộ nhãn thiếu ẩn/không nhất quán về `NA`; gom nhóm đồng bộ giữa TV3 & TV4 | Tránh coi nhãn `"Data missing or out of range"` hay `"Unknown"` là danh mục hợp lệ hoặc tách nhầm cùng một loại đường/thời tiết thành nhiều nhóm |
+| Kiểu dữ liệu sai — **2 cột** (`Date`, `Time` trong `tai_nan`) | Chuyển `Date` theo định dạng `%Y-%m-%d` sang `datetime64`, chuyển `Time` theo `%H:%M` sang `datetime.time` | Đảm bảo trích xuất giờ, phân 4 khung giờ và kiểm tra năm chính xác không lỗi chuỗi |
 | Bản ghi trùng khóa (`Accident_Index` / `Accident_Index + Vehicle_Reference`) — **0 dòng trùng** | Kiểm tra và loại bỏ trùng lặp bằng `drop_duplicates(..., keep="first")` ở cả bước nạp và bước làm sạch | Đảm bảo quan hệ `many_to_one` hợp lệ khi ghép bảng và chống lỗi nở dòng khi tổng hợp cấp vụ |
-| Kiểu dữ liệu sai — **17 cột** (`9` tai nạn + `8` phương tiện) | Chuyển `Date` theo định dạng `%Y-%m-%d` sang `datetime`, chuyển `Time` theo `%H:%M` sang `time`, chuẩn hóa cột chuỗi sang kiểu `string` | Đảm bảo trích xuất giờ, phân khung giờ và đối chiếu năm chính xác không lỗi chuỗi |
 | Khóa không khớp giữa hai nguồn — **118.797 dòng xe năm 2004** & **657.532 vụ thiếu bản ghi xe** | Ghi rõ số dòng không khớp vào `ket_qua/nhat_ky.log` và hợp nhất bằng `inner join` theo `Accident_Index` (`validate="many_to_one"`) | Tránh đưa 118.797 dòng năm 2004 toàn `NaN` ở cột tai nạn vào bảng phân tích 2005–2016 |
-| Danh mục chưa chuẩn hóa (khoảng trắng thừa / chuỗi không đồng nhất) — **0 ô bị đổi nhãn ngoài nhóm thiếu ẩn** | Loại bỏ ký tự khoảng trắng ẩn (`\xa0`, `.str.strip()`) trước khi đối chiếu danh mục và gom nhóm đồng bộ giữa TV3 & TV4 | Tránh tách nhầm cùng một loại đường/thời tiết/phương tiện thành nhiều nhãn riêng biệt |
 
 ### Tổng hợp số liệu `thong_ke_lam_sach` (khớp `ket_qua/tom_tat.json`)
 
-- `gia_tri_thieu`: **3.086.639** ô (`tai_nan`: `861.577`, `phuong_tien`: `2.225.062`)
-- `ban_ghi_trung`: **0** dòng
-- `kieu_sai`: **17** cột (`tai_nan`: `9`, `phuong_tien`: `8`)
-- `danh_muc_chuan_hoa`: **0** ô (tất cả nhãn thiếu ẩn đã chuyển sang `NA` và được ghi nhận ở `gia_tri_thieu`)
+- `gia_tri_thieu`: **9.978.754** ô (`tai_nan`: `4.002.981` = `4.002.944` ở 2 cột bị xóa + `37` ô `Speed_limit` điền mode; `phuong_tien`: `5.975.773` ở 3 cột bị xóa)
+- `danh_muc_chuan_hoa`: **3.086.602** ô (`tai_nan`: `861.540`, `phuong_tien`: `2.225.062` nhãn thiếu ẩn/không nhất quán chuyển chuẩn sang `NA`)
+- `kieu_sai`: **2** cột (`Date` → `datetime64`, `Time` → `datetime.time` trong `tai_nan`)
+- `ban_ghi_trung`: **0** dòng trùng trên khóa chính (bộ dữ liệu gốc không có khóa trùng; đã kiểm tra chủ động bằng `drop_duplicates`)
 - Tệp thô trong `data/raw/` được giữ nguyên vẹn từng byte sau khi chạy.
 
 ---
 
-## Kết Quả Chính
+## Ket qua chinh
 
 Các con số dưới đây được trích xuất trực tiếp từ `ket_qua/tom_tat.json` sau khi chạy `python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml` trên dữ liệu ghép giai đoạn **2005–2016** (ngưỡng mẫu tối thiểu `30` vụ; tỷ lệ KSI tính ở cấp vụ tai nạn duy nhất, không suy diễn nhân quả):
 
@@ -371,7 +371,7 @@ Các con số dưới đây được trích xuất trực tiếp từ `ket_qua/t
 
 ---
 
-## Môi trường
+## Moi truong
 
 | Thành phần | Phiên bản |
 |---|---|

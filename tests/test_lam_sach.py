@@ -99,6 +99,7 @@ def test_thong_ke_lam_sach_bat_bien_tinh_tay() -> None:
                 "Dual carriageway",
             ],
             "Urban_or_Rural_Area": ["Urban", "Urban", "Urban", "Rural", "Rural"],
+            "Carriageway_Hazards": [np.nan, np.nan, np.nan, "None", "None"],
             "Date": [
                 "2015-01-04",
                 "2015-01-04",
@@ -120,9 +121,10 @@ def test_thong_ke_lam_sach_bat_bien_tinh_tay() -> None:
         "danh_muc_chuan_hoa",
     }
     assert tk["ban_ghi_trung"] == 1
-    assert tk["gia_tri_thieu"] == 2
-    assert tk["danh_muc_chuan_hoa"] == 1
-    assert tk["kieu_sai"] >= 2
+    assert tk["gia_tri_thieu"] == 3
+    assert tk["danh_muc_chuan_hoa"] == 2
+    assert tk["kieu_sai"] == 2
+    assert "Carriageway_Hazards" not in df_sach.columns
     assert pd.isna(df_sach.loc[3, "Road_Type"])
     assert df_sach.loc[2, "Road_Type"] == "Single carriageway"
     assert df_sach["Date"].notna().all()
