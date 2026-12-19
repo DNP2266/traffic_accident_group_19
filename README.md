@@ -4,7 +4,7 @@ Dự án phân tích dữ liệu khám phá (EDA), nghiên cứu sự thay đổ
 
 ---
 
-## Cau hoi phan tich
+## Câu Hỏi Phân Tích
 
 ### Câu hỏi nghiên cứu chính
 
@@ -73,7 +73,7 @@ Do không có đầy đủ dữ liệu về lưu lượng giao thông, quãng đ
 
 ---
 
-## Nguon du lieu
+## Nguồn Dữ Liệu
 
 Dự án sử dụng hai bộ dữ liệu thuộc bộ dữ liệu mở về an toàn giao thông đường bộ của Vương quốc Anh (UK Road Safety Open Data), được công bố bởi Bộ Giao thông Vận tải Vương quốc Anh (Department for Transport - DfT).
 
@@ -141,7 +141,7 @@ Do `Vehicle_Information.csv` kết thúc năm 2016 và có một phần vụ tai
 
 ---
 
-## Cach chay
+## Cách Chạy
 
 ### 3.1. Sao chép repository
 
@@ -273,7 +273,7 @@ traffic_accident_group_19/
 
 ---
 
-## Danh sach lop
+## Danh Sách Lớp
 
 Dự án sử dụng lập trình hướng đối tượng (OOP) để phân chia trách nhiệm giữa các thành phần: nạp dữ liệu, làm sạch dữ liệu, phân tích và trực quan hóa.
 
@@ -288,7 +288,7 @@ Dự án sử dụng lập trình hướng đối tượng (OOP) để phân chi
 | `BangSoLieuBieuDo`, `BoVeBieuDo` | `src/ten_goi/bieu_do.py` | Xác thực đầu vào, loại bỏ bản ghi trùng cấp vụ, dựng 5 bảng số liệu và xuất 5 biểu đồ PNG theo `dpi` trong `cau_hinh.yaml` |
 | `LoiChay` | `chay.py` | Lớp ngoại lệ con của `LoiDuAnError` dùng cho tầng điều phối dòng lệnh |
 
-### Các lớp phân tích dữ liệu (TV3)
+### Các lớp phân tích dữ liệu 
 
 Các lớp dưới đây được triển khai trong `src/ten_goi/phan_tich.py`.
 
@@ -323,7 +323,7 @@ Các lớp dưới đây được triển khai trong `src/ten_goi/phan_tich.py`.
 
 ---
 
-## Quyet dinh lam sach du lieu
+## Quyết định làm sạch dữ liệu
 
 Dữ liệu gốc chứa nhiều khuyết tật chất lượng (nhãn thiếu ẩn dạng chuỗi, cột thiếu >97%, định dạng ngày/giờ dạng chuỗi và chênh lệch phạm vi năm giữa hai nguồn). Quy trình làm sạch được cấu hình tập trung trong `cau_hinh.yaml` và đo lường tự động qua `thong_ke_lam_sach()`.
 
@@ -345,7 +345,7 @@ Dữ liệu gốc chứa nhiều khuyết tật chất lượng (nhãn thiếu �
 
 ---
 
-## Ket qua chinh
+## Kết Quả Chính
 
 Các con số dưới đây được trích xuất trực tiếp từ `ket_qua/tom_tat.json` sau khi chạy `python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml` trên dữ liệu ghép giai đoạn **2005–2016** (ngưỡng mẫu tối thiểu `30` vụ; tỷ lệ KSI tính ở cấp vụ tai nạn duy nhất, không suy diễn nhân quả):
 
@@ -371,7 +371,7 @@ Các con số dưới đây được trích xuất trực tiếp từ `ket_qua/t
 
 ---
 
-## Moi truong
+## Môi trường
 
 | Thành phần | Phiên bản |
 |---|---|
